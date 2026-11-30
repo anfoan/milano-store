@@ -12,6 +12,7 @@ import OrderConfirmation from './pages/OrderConfirmation';
 import Reviews from './pages/Reviews';
 import Info from './pages/Info';
 import UserProfile from './pages/UserProfile';
+import Account from './pages/Account';
 import CustomerChat from './pages/CustomerChat';
 import RateOrder from './pages/RateOrder';
 import OrderTracking from './pages/OrderTracking';
@@ -44,6 +45,7 @@ function App() {
             <Route path="/order-confirmation" element={<OrderConfirmation />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/profile" element={<UserProfile />} />
+            <Route path="/account" element={<Account />} />
             <Route path="/rate-order" element={<RateOrder />} />
             <Route path="/info" element={<Info />} />
             <Route path="/reviews" element={<Reviews />} />
