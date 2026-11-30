@@ -1045,7 +1045,7 @@ const Checkout = () => {
                     {/* Approximate Delivery Duration - Read Only */}
                     <div className="space-y-2">
                         <label className="text-gray-700 dark:text-white font-bold text-sm">
-                            مدة التوصيل التقريبية الى موقعك 📍
+                            مدة التوصيل المتوقعة إلى موقعك 📍
                         </label>
                         <div
                             className="w-full min-h-[50px] flex items-center bg-white dark:bg-[#1c1c1e] border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 shadow-sm dark:shadow-none text-gray-900 dark:text-white font-bold"
