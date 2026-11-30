@@ -3,6 +3,8 @@ import { CheckCircle2, Pencil, Upload, X, XCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 const PROFILE_STORAGE_KEY = 'milano_customer_profile';
+const AUTH_STORAGE_KEY = 'milano_customer_auth';
+const SESSION_STORAGE_KEY = 'milano_customer_session';
 const DEFAULT_PROFILE = {
     name: 'عنفوان',
     phone: '',
@@ -14,6 +16,11 @@ const PHONE_PREFIXES = ['77', '73', '78', '71', '70', '72'];
 const isValidPhone = (phone) => (
     phone.length === 9 && PHONE_PREFIXES.some(prefix => phone.startsWith(prefix))
 );
+
+const loadSession = () => {
+    if (typeof window === 'undefined') return true;
+    return localStorage.getItem(SESSION_STORAGE_KEY) !== 'logged_out';
+};
 
 const loadProfile = () => {
     if (typeof window === 'undefined') return DEFAULT_PROFILE;
@@ -38,6 +45,12 @@ const Account = () => {
     const [profile, setProfile] = useState(loadProfile);
     const [draft, setDraft] = useState(loadProfile);
     const [isEditing, setIsEditing] = useState(false);
+    const [isAuthenticated, setIsAuthenticated] = useState(loadSession);
+    const [authMode, setAuthMode] = useState('login');
+    const [authPhone, setAuthPhone] = useState('');
+    const [authPassword, setAuthPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [authError, setAuthError] = useState('');
 
     const openEditor = () => {
         setDraft(profile);
@@ -76,6 +89,138 @@ const Account = () => {
 
     const phoneIsValid = isValidPhone(draft.phone);
     const phoneHasValue = draft.phone.length > 0;
+
+    const handleAuthPhoneChange = (event) => {
+        setAuthPhone(event.target.value.replace(/\D/g, '').slice(0, 9));
+        setAuthError('');
+    };
+
+    const showAuthMode = (mode) => {
+        setAuthMode(mode);
+        setAuthPhone('');
+        setAuthPassword('');
+        setConfirmPassword('');
+        setAuthError('');
+    };
+
+    const handleLogout = () => {
+        localStorage.setItem(SESSION_STORAGE_KEY, 'logged_out');
+        setIsEditing(false);
+        setIsAuthenticated(false);
+        showAuthMode('login');
+    };
+
+    const handleLogin = () => {
+        if (!isValidPhone(authPhone)) {
+            setAuthError(isArabic ? 'الرقم غير صحيح' : 'Invalid phone number');
+            return;
+        }
+        try {
+            const savedAuth = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
+            if (!savedAuth || savedAuth.phone !== authPhone || savedAuth.password !== authPassword) {
+                setAuthError(isArabic ? 'رقم الهاتف أو كلمة المرور غير صحيحة' : 'Incorrect phone number or password');
+                return;
+            }
+            localStorage.setItem(SESSION_STORAGE_KEY, 'logged_in');
+            setIsAuthenticated(true);
+            setAuthError('');
+        } catch {
+            setAuthError(isArabic ? 'تعذر تسجيل الدخول' : 'Unable to log in');
+        }
+    };
+
+    const handleSignup = () => {
+        if (!isValidPhone(authPhone)) {
+            setAuthError(isArabic ? 'الرقم غير صحيح' : 'Invalid phone number');
+            return;
+        }
+        if (!authPassword || authPassword !== confirmPassword) {
+            setAuthError(isArabic ? 'الرمز السري وتأكيده غير متطابقين' : 'Passwords do not match');
+            return;
+        }
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: authPhone, password: authPassword }));
+        const nextProfile = { ...profile, phone: authPhone };
+        setProfile(nextProfile);
+        setDraft(nextProfile);
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+        localStorage.setItem(SESSION_STORAGE_KEY, 'logged_in');
+        setIsAuthenticated(true);
+        setAuthError('');
+    };
+
+    if (!isAuthenticated) {
+        return (
+            <section className="min-h-[70vh] bg-brand-gray px-4 pt-2 pb-5 dark:bg-[#0f1218] sm:px-6 sm:pt-3 sm:pb-8" dir={isArabic ? 'rtl' : 'ltr'}>
+                <div className="mx-auto max-w-3xl">
+                    <div className="rounded-[22px] border border-gray-100 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#1c1c1e] sm:p-7">
+                        <h1 className="text-center text-xl font-black text-gray-900 dark:text-white sm:text-2xl">
+                            {authMode === 'login' ? (isArabic ? 'قم بتسجيل الدخول إلى حسابك' : 'Log in to your account') : (isArabic ? 'إنشاء حساب جديد' : 'Create a new account')}
+                        </h1>
+
+                        <div className="mt-6 space-y-3">
+                            <input
+                                type="tel"
+                                inputMode="numeric"
+                                value={authPhone}
+                                onChange={handleAuthPhoneChange}
+                                maxLength={9}
+                                placeholder={isArabic ? 'رقم الهاتف' : 'Phone number'}
+                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                                dir="ltr"
+                            />
+
+                            {authMode === 'login' ? (
+                                <>
+                                    <input
+                                        type="password"
+                                        value={authPassword}
+                                        onChange={event => { setAuthPassword(event.target.value); setAuthError(''); }}
+                                        placeholder={isArabic ? 'كلمة المرور' : 'Password'}
+                                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                                    />
+                                    <button type="button" onClick={handleLogin} className="w-full rounded-xl bg-green-600 px-4 py-3 text-sm font-black text-white transition-colors hover:bg-green-700">
+                                        {isArabic ? 'تسجيل دخول' : 'Log in'}
+                                    </button>
+                                    <button type="button" onClick={() => showAuthMode('signup')} className="w-full pt-1 text-sm font-black text-green-600 hover:text-green-700 dark:text-green-400">
+                                        {isArabic ? 'إنشاء حساب جديد' : 'Create a new account'}
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <div className="grid gap-3 sm:grid-cols-2" dir="rtl">
+                                        <input
+                                            type="password"
+                                            value={authPassword}
+                                            onChange={event => { setAuthPassword(event.target.value); setAuthError(''); }}
+                                            placeholder={isArabic ? 'الرمز السري' : 'Password'}
+                                            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                                        />
+                                        <input
+                                            type="password"
+                                            value={confirmPassword}
+                                            onChange={event => { setConfirmPassword(event.target.value); setAuthError(''); }}
+                                            placeholder={isArabic ? 'تأكيد الرمز' : 'Confirm password'}
+                                            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                                        />
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <button type="button" onClick={handleSignup} className="flex-1 rounded-xl bg-green-600 px-4 py-3 text-sm font-black text-white transition-colors hover:bg-green-700">
+                                            {isArabic ? 'تأكيد' : 'Confirm'}
+                                        </button>
+                                        <button type="button" onClick={() => showAuthMode('login')} className="rounded-xl px-4 py-3 text-sm font-black text-red-500 hover:bg-red-50 dark:hover:bg-red-400/10">
+                                            {isArabic ? 'إلغاء' : 'Cancel'}
+                                        </button>
+                                    </div>
+                                </>
+                            )}
+
+                            {authError && <p className="text-center text-xs font-bold text-red-500" aria-live="polite">{authError}</p>}
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+    }
 
     return (
         <section className="min-h-[70vh] bg-brand-gray px-4 pt-2 pb-5 dark:bg-[#0f1218] sm:px-6 sm:pt-3 sm:pb-8" dir={isArabic ? 'rtl' : 'ltr'}>
@@ -167,6 +312,10 @@ const Account = () => {
                         </div>
                     </div>
                 )}
+
+                <button type="button" onClick={handleLogout} className="mt-8 block w-full text-center text-sm font-black text-red-500 hover:text-red-600">
+                    {isArabic ? 'تسجيل الخروج' : 'Log out'}
+                </button>
             </div>
         </section>
     );
