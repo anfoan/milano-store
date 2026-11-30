@@ -1052,7 +1052,7 @@ const Checkout = () => {
                             aria-live="polite"
                         >
                             <span className={deliveryDurationText ? '' : 'text-gray-400 dark:text-gray-500'}>
-                                {deliveryDurationText || 'اختر المدينة لمعرفة مدة التوصيل التقريبية'}
+                                {deliveryDurationText || 'اختر المدينة لمعرفة مدة التوصيل المتوقعة'}
                             </span>
                         </div>
                     </div>
