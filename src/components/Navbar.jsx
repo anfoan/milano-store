@@ -624,7 +624,7 @@ const Navbar = ({ onCategoryDrawerChange }) => {
                 rounded-[2.2rem] z-[100] pb-safe transition-all duration-500 hover:shadow-[0_12px_40px_rgba(0,0,0,0.2)]`}>
                 <div className="flex items-center justify-around h-[64px] md:h-[68px] px-2 relative" dir={direction === 'rtl' ? 'rtl' : 'ltr'}>
                     {/* Home */}
-                    <Link to="/" className="relative flex flex-col items-center justify-center w-full h-full text-black hover:text-blue-600 dark:text-white dark:hover:text-blue-400 transition-colors group pointer-events-auto rounded-[1.8rem] py-1">
+                    <Link to="/" className="relative flex flex-col items-center justify-center w-full h-full text-black hover:text-blue-600 dark:text-white dark:hover:text-blue-400 transition-colors group pointer-events-auto rounded-[1.8rem] py-1 translate-x-[2px]">
                         <div className="relative w-[58px] h-[48px] flex items-center justify-center">
                             {location.pathname === '/' && <motion.div layoutId="bottom-nav-watery-bg" className="absolute inset-0 m-auto w-12 h-12 pointer-events-none bg-blue-500/10 dark:bg-blue-400/15 rounded-full z-0" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
                             <img src="/nav-home.png" alt="Home" className="w-[38px] h-[38px] md:w-[42px] md:h-[42px] -translate-y-[3px] transition-transform group-hover:scale-110 object-contain" />
