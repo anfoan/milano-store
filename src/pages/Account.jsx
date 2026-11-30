@@ -1,19 +1,32 @@
 import { useState } from 'react';
-import { Check, Pencil, Upload, X } from 'lucide-react';
+import { Check, CheckCircle2, Pencil, Upload, X, XCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 const PROFILE_STORAGE_KEY = 'milano_customer_profile';
 const DEFAULT_PROFILE = {
     name: 'عنفوان',
-    email: 'zzoomm737@gmail.com',
+    phone: '',
     avatar: '/account-avatar.webp'
 };
+
+const PHONE_PREFIXES = ['77', '73', '78', '71', '70', '72'];
+
+const isValidPhone = (phone) => (
+    phone.length === 9 && PHONE_PREFIXES.some(prefix => phone.startsWith(prefix))
+);
 
 const loadProfile = () => {
     if (typeof window === 'undefined') return DEFAULT_PROFILE;
     try {
         const saved = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || 'null');
-        return saved && typeof saved === 'object' ? { ...DEFAULT_PROFILE, ...saved } : DEFAULT_PROFILE;
+        return saved && typeof saved === 'object'
+            ? {
+                ...DEFAULT_PROFILE,
+                name: saved.name || DEFAULT_PROFILE.name,
+                phone: saved.phone || '',
+                avatar: saved.avatar || DEFAULT_PROFILE.avatar
+            }
+            : DEFAULT_PROFILE;
     } catch {
         return DEFAULT_PROFILE;
     }
@@ -40,8 +53,9 @@ const Account = () => {
         const nextProfile = {
             ...draft,
             name: draft.name.trim() || DEFAULT_PROFILE.name,
-            email: draft.email.trim() || DEFAULT_PROFILE.email
+            phone: draft.phone
         };
+        if (!isValidPhone(nextProfile.phone)) return;
         setProfile(nextProfile);
         localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
         setIsEditing(false);
@@ -55,6 +69,14 @@ const Account = () => {
         reader.readAsDataURL(file);
     };
 
+    const handlePhoneChange = (event) => {
+        const phone = event.target.value.replace(/\D/g, '').slice(0, 9);
+        setDraft(previous => ({ ...previous, phone }));
+    };
+
+    const phoneIsValid = isValidPhone(draft.phone);
+    const phoneHasValue = draft.phone.length > 0;
+
     return (
         <section className="min-h-[70vh] bg-brand-gray px-4 pt-2 pb-5 dark:bg-[#0f1218] sm:px-6 sm:pt-3 sm:pb-8" dir={isArabic ? 'rtl' : 'ltr'}>
             <div className="mx-auto max-w-3xl">
@@ -65,7 +87,9 @@ const Account = () => {
                         </div>
                         <div className="min-w-0 text-right">
                             <h1 className="truncate text-lg font-black text-gray-900 dark:text-white sm:text-xl">{profile.name}</h1>
-                            <p className="mt-1 truncate text-xs font-bold text-gray-500 dark:text-gray-400 sm:text-sm">{profile.email}</p>
+                            <p className="mt-1 truncate text-xs font-bold text-gray-500 dark:text-gray-400 sm:text-sm" dir="ltr">
+                                {profile.phone || (isArabic ? 'لم يتم تسجيل رقم الهاتف' : 'Phone number not registered')}
+                            </p>
                         </div>
                     </div>
 
@@ -92,7 +116,7 @@ const Account = () => {
 
                         <div className="grid gap-3 sm:grid-cols-2">
                             <label className="space-y-1.5">
-                                <span className="block text-xs font-black text-gray-600 dark:text-gray-300">{isArabic ? 'الاسم' : 'Name'}</span>
+                                <span className="relative -translate-x-[5px] block text-xs font-black text-gray-600 dark:text-gray-300">{isArabic ? 'الاسم' : 'Name'}</span>
                                 <input
                                     type="text"
                                     value={draft.name}
@@ -101,14 +125,29 @@ const Account = () => {
                                 />
                             </label>
                             <label className="space-y-1.5">
-                                <span className="block text-xs font-black text-gray-600 dark:text-gray-300">{isArabic ? 'البريد الإلكتروني' : 'Email'}</span>
-                                <input
-                                    type="email"
-                                    value={draft.email}
-                                    onChange={event => setDraft(previous => ({ ...previous, email: event.target.value }))}
-                                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-bold text-gray-900 outline-none focus:border-blue-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
-                                    dir="ltr"
-                                />
+                                <span className="relative -translate-x-[5px] block text-xs font-black text-gray-600 dark:text-gray-300">{isArabic ? 'رقم الهاتف' : 'Phone number'}</span>
+                                <div className="relative">
+                                    <input
+                                        type="tel"
+                                        inputMode="numeric"
+                                        value={draft.phone}
+                                        onChange={handlePhoneChange}
+                                        maxLength={9}
+                                        placeholder={isArabic ? 'أدخل رقم الهاتف' : 'Enter phone number'}
+                                        className={`w-full rounded-xl border bg-gray-50 py-2.5 pl-11 pr-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-blue-500 dark:bg-white/5 dark:text-white ${phoneHasValue && !phoneIsValid ? 'border-red-400 dark:border-red-400' : phoneIsValid ? 'border-green-500 dark:border-green-500' : 'border-gray-200 dark:border-white/10'}`}
+                                        dir="ltr"
+                                    />
+                                    {phoneHasValue && (
+                                        <span className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 ${phoneIsValid ? 'text-green-500' : 'text-red-500'}`}>
+                                            {phoneIsValid ? <CheckCircle2 size={20} strokeWidth={2.5} /> : <XCircle size={20} strokeWidth={2.5} />}
+                                        </span>
+                                    )}
+                                </div>
+                                {phoneHasValue && !phoneIsValid && (
+                                    <span className="block text-[11px] font-bold text-red-500">
+                                        {isArabic ? 'يجب أن يبدأ الرقم بـ 77 أو 73 أو 78 أو 71 أو 70 أو 72 وأن يتكون من 9 أرقام' : 'Use a valid 9-digit number starting with 77, 73, 78, 71, 70, or 72'}
+                                    </span>
+                                )}
                             </label>
                         </div>
 
@@ -122,7 +161,7 @@ const Account = () => {
                             <button type="button" onClick={closeEditor} className="rounded-xl px-4 py-2 text-xs font-black text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10">
                                 {isArabic ? 'إلغاء' : 'Cancel'}
                             </button>
-                            <button type="button" onClick={saveProfile} className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-black text-white hover:bg-blue-700">
+                            <button type="button" onClick={saveProfile} disabled={!phoneIsValid} className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-black text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
                                 <Check size={16} />
                                 {isArabic ? 'حفظ' : 'Save'}
                             </button>
