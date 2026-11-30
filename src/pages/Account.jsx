@@ -145,7 +145,7 @@ const Account = () => {
                                 </div>
                                 {phoneHasValue && !phoneIsValid && (
                                     <span className="block text-[11px] font-bold text-red-500">
-                                        {isArabic ? 'يجب أن يبدأ الرقم بـ 77 أو 73 أو 78 أو 71 أو 70 أو 72 وأن يتكون من 9 أرقام' : 'Use a valid 9-digit number starting with 77, 73, 78, 71, 70, or 72'}
+                                        {isArabic ? 'الرقم غير صحيح' : 'Invalid phone number'}
                                     </span>
                                 )}
                             </label>
