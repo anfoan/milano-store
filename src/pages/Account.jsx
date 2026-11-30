@@ -181,7 +181,7 @@ const Account = () => {
                                     <button type="button" onClick={handleLogin} className="w-full rounded-xl bg-green-600 px-4 py-3 text-sm font-black text-white transition-colors hover:bg-green-700">
                                         {isArabic ? 'تسجيل دخول' : 'Log in'}
                                     </button>
-                                    <button type="button" onClick={() => showAuthMode('signup')} className="w-full pt-1 text-sm font-black text-green-600 hover:text-green-700 dark:text-green-400">
+                                    <button type="button" onClick={() => showAuthMode('signup')} className="w-full pt-1 text-sm font-black text-blue-600 hover:text-blue-700 dark:text-blue-400">
                                         {isArabic ? 'إنشاء حساب جديد' : 'Create a new account'}
                                     </button>
                                 </>
