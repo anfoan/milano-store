@@ -144,7 +144,7 @@ const Account = () => {
                                     )}
                                 </div>
                                 {phoneHasValue && !phoneIsValid && (
-                                    <span className="block text-[11px] font-bold text-red-500">
+                                    <span aria-live="polite" className="block text-[11px] font-bold text-red-500">
                                         {isArabic ? 'الرقم غير صحيح' : 'Invalid phone number'}
                                     </span>
                                 )}
