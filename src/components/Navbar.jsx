@@ -773,10 +773,10 @@ const Navbar = ({ onCategoryDrawerChange }) => {
                     {/* Account */}
                     <Link to="/account" className="relative flex flex-col items-center justify-center w-full h-full text-black hover:text-blue-600 dark:text-white dark:hover:text-blue-400 transition-colors group pointer-events-auto rounded-[1.8rem] py-1 xl:mr-1">
                         <div className="relative w-[58px] h-[48px] flex items-center justify-center">
-                            {location.pathname === '/account' && <motion.div layoutId="bottom-nav-watery-bg" className="absolute inset-0 m-auto w-12 h-12 pointer-events-none bg-blue-500/10 dark:bg-blue-400/15 rounded-full z-0" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
+                            {location.pathname === '/account' && <motion.div layoutId="bottom-nav-watery-bg" className="absolute inset-0 m-auto w-14 h-14 pointer-events-none bg-purple-500/10 dark:bg-purple-400/15 rounded-full z-0" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
                             <img src="/account-avatar.webp" alt="Account" className="w-[46px] h-[46px] md:w-[50px] md:h-[50px] transition-transform group-hover:scale-110 object-contain drop-shadow-md relative z-10" />
                         </div>
-                        <span className="text-[10px] font-black tracking-wider leading-none relative z-10 -translate-y-[2px]">{language === 'ar' ? 'حسابي' : 'My Account'}</span>
+                        <span className="text-[10px] font-black tracking-wider leading-none relative z-10">{language === 'ar' ? 'حسابي' : 'My Account'}</span>
                     </Link>
                 </div>
             </div>
