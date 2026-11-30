@@ -633,7 +633,7 @@ const Navbar = ({ onCategoryDrawerChange }) => {
                     </Link>
 
                     {/* Currency Switcher */}
-                    <div className="relative left-[18px] w-full h-full flex flex-col items-center justify-center pointer-events-auto" ref={currencyRef}>
+                    <div className="relative left-[24px] w-full h-full flex flex-col items-center justify-center pointer-events-auto" ref={currencyRef}>
                         <button 
                             onClick={() => setIsCurrencyOpen(!isCurrencyOpen)}
                             className="relative flex flex-col items-center justify-center w-full h-full group rounded-[1.8rem] py-1"
