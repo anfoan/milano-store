@@ -617,12 +617,12 @@ const Navbar = ({ onCategoryDrawerChange }) => {
             </nav>
 
             {/* --- Sticky Bottom Navigation Bar (Floating Watery Glass Pill) --- */}
-            <div className={`fixed bottom-1 left-1.5 right-1.5 md:bottom-6 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-[440px] 
+            <div className={`fixed bottom-[7px] left-1.5 right-1.5 md:bottom-[27px] md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-[440px]
                 bg-white/60 dark:bg-[#15171a]/70 backdrop-blur-2xl 
                 border border-white/60 dark:border-white/10 
                 shadow-[0_8px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)] 
                 rounded-[2.2rem] z-[100] pb-safe transition-all duration-500 hover:shadow-[0_12px_40px_rgba(0,0,0,0.2)]`}>
-                <div className="grid grid-cols-5 items-center h-[64px] md:h-[68px] px-2 relative xl:flex xl:justify-around" dir={direction === 'rtl' ? 'rtl' : 'ltr'}>
+                <div className="grid grid-cols-5 items-center h-[66px] md:h-[70px] px-2 relative xl:flex xl:justify-around" dir={direction === 'rtl' ? 'rtl' : 'ltr'}>
                     {/* Home */}
                     <Link to="/" className="relative flex flex-col items-center justify-center w-full h-full text-black hover:text-blue-600 dark:text-white dark:hover:text-blue-400 transition-colors group pointer-events-auto rounded-[1.8rem] py-1 xl:translate-x-[8px]">
                         <div className="relative w-[58px] h-[48px] flex items-center justify-center">
