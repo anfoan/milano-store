@@ -151,17 +151,17 @@ const Account = () => {
                             </label>
                         </div>
 
-                        <label className="mt-3 flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-blue-200 bg-blue-50/60 px-3 py-2.5 text-xs font-black text-blue-700 hover:bg-blue-50 dark:border-blue-400/20 dark:bg-blue-400/10 dark:text-blue-300">
+                        <label className="hidden">
                             <Upload size={17} />
                             <span>{isArabic ? 'تغيير الصورة الشخصية' : 'Change profile picture'}</span>
                             <input type="file" accept="image/*" onChange={handleAvatarChange} className="sr-only" />
                         </label>
 
                         <div className="mt-4 flex justify-end gap-1">
-                            <button type="button" onClick={closeEditor} className="rounded-xl px-2 py-1.5 text-xs font-black text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10">
+                            <button type="button" onClick={closeEditor} className="rounded-xl px-4 py-2 text-xs font-black text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10">
                                 {isArabic ? 'إلغاء' : 'Cancel'}
                             </button>
-                            <button type="button" onClick={saveProfile} disabled={!phoneIsValid} className="rounded-xl bg-blue-600 px-3 py-1.5 text-[11px] font-black text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
+                            <button type="button" onClick={saveProfile} disabled={!phoneIsValid} className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-black text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
                                 {isArabic ? 'حفظ' : 'Save'}
                             </button>
                         </div>
