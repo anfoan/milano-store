@@ -366,6 +366,14 @@ const Checkout = () => {
 
     const discountAmount = (cartTotal - effectiveSubtotal) + couponDiscount;
     const total = cartTotal - discountAmount + deliveryCost;
+    const selectedDeliveryRegion = deliverySettings.regions.find(
+        region => region.name === formData.city
+    );
+    const deliveryDurationText = selectedDeliveryRegion
+        ? [selectedDeliveryRegion.deliveryDuration, selectedDeliveryRegion.deliveryDurationLabel]
+            .filter(value => value !== undefined && value !== null && String(value).trim() !== '')
+            .join(' ')
+        : '';
     const walletBalance = walletEnabled ? Math.max(0, Number(customerWallet?.balance || 0)) : 0;
     const walletCurrencyName = activeCurrency === 'SAR'
         ? (language === 'ar' ? 'ريال سعودي' : 'SAR')
@@ -1031,6 +1039,21 @@ const Checkout = () => {
                                 onChange={e => setFormData({ ...formData, address: e.target.value })}
                                 required
                             />
+                        </div>
+                    </div>
+
+                    {/* Approximate Delivery Duration - Read Only */}
+                    <div className="space-y-2">
+                        <label className="text-gray-700 dark:text-white font-bold text-sm">
+                            مدة التوصيل التقريبية الى موقعك 📍
+                        </label>
+                        <div
+                            className="w-full min-h-[50px] flex items-center bg-white dark:bg-[#1c1c1e] border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 shadow-sm dark:shadow-none text-gray-900 dark:text-white font-bold"
+                            aria-live="polite"
+                        >
+                            <span className={deliveryDurationText ? '' : 'text-gray-400 dark:text-gray-500'}>
+                                {deliveryDurationText || 'اختر المدينة لمعرفة مدة التوصيل التقريبية'}
+                            </span>
                         </div>
                     </div>
 
