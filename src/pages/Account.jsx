@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, CheckCircle2, Pencil, Upload, X, XCircle } from 'lucide-react';
+import { CheckCircle2, Pencil, Upload, X, XCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 const PROFILE_STORAGE_KEY = 'milano_customer_profile';
@@ -157,12 +157,11 @@ const Account = () => {
                             <input type="file" accept="image/*" onChange={handleAvatarChange} className="sr-only" />
                         </label>
 
-                        <div className="mt-4 flex justify-end gap-2">
-                            <button type="button" onClick={closeEditor} className="rounded-xl px-4 py-2 text-xs font-black text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10">
+                        <div className="mt-4 flex justify-end gap-1">
+                            <button type="button" onClick={closeEditor} className="rounded-xl px-2 py-1.5 text-xs font-black text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10">
                                 {isArabic ? 'إلغاء' : 'Cancel'}
                             </button>
-                            <button type="button" onClick={saveProfile} disabled={!phoneIsValid} className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-black text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
-                                <Check size={16} />
+                            <button type="button" onClick={saveProfile} disabled={!phoneIsValid} className="rounded-xl bg-blue-600 px-3 py-1.5 text-[11px] font-black text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
                                 {isArabic ? 'حفظ' : 'Save'}
                             </button>
                         </div>
