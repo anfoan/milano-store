@@ -316,6 +316,8 @@ const OrderTracking = () => {
     const invoiceSubtotal = Number(subTotal || 0);
     const percentageDiscount = Math.round(invoiceSubtotal * (Number(discountPercentage || 0) / 100));
     const invoiceDiscount = Math.max(0, Number(discount || 0) || percentageDiscount);
+    const walletDiscount = Math.max(0, Number(order.walletApplied ?? formData?.walletApplied ?? 0));
+    const invoiceTotal = Math.max(0, Number(order.amountDueAfterWallet ?? Number(total || 0) - walletDiscount));
     const walletWasUsed = Number(order.walletApplied || formData?.walletApplied || 0) > 0;
     const selectedPaymentMethod = walletWasUsed
         ? 'wallet'
@@ -587,6 +589,12 @@ const OrderTracking = () => {
                                     {invoiceDiscount > 0 ? `- ${formatPrice(invoiceDiscount, currency || 'YER')}` : '0'}
                                 </span>
                             </div>
+                            {walletDiscount > 0 && (
+                                <div className="flex justify-between items-center text-sm">
+                                    <span className="text-gray-500 dark:text-gray-400 font-bold">خصم المحفظة:</span>
+                                    <span className="text-red-500 dark:text-red-400 font-bold">- {formatPrice(walletDiscount, currency || 'YER')}</span>
+                                </div>
+                            )}
                             <div className="flex justify-between text-sm">
                                 <span className="text-gray-500 dark:text-gray-400 font-bold">{t('tracking.delivery_fees')}</span>
                                 <span className="text-gray-900 dark:text-white font-bold text-left">
@@ -596,7 +604,7 @@ const OrderTracking = () => {
                             <div className="border-t border-gray-200 dark:border-white/10 pt-4 mt-4 flex justify-between text-lg text-blue-600 dark:text-brand-blue font-black transition-colors">
                                 <span>{t('tracking.grand_total')}</span>
                                 <span>
-                                    {formatPrice(total, currency || 'YER')}
+                                    {formatPrice(invoiceTotal, currency || 'YER')}
                                 </span>
                             </div>
                         </div>
