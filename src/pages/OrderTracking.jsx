@@ -313,6 +313,9 @@ const OrderTracking = () => {
     );
 
     const { formData, cartItems, total, subTotal, discount, discountPercentage, deliveryCost, orderId: displayedId, date, couponCode, currency } = order;
+    const invoiceSubtotal = Number(subTotal || 0);
+    const percentageDiscount = Math.round(invoiceSubtotal * (Number(discountPercentage || 0) / 100));
+    const invoiceDiscount = Math.max(0, Number(discount || 0) || percentageDiscount);
     const walletWasUsed = Number(order.walletApplied || formData?.walletApplied || 0) > 0;
     const selectedPaymentMethod = walletWasUsed
         ? 'wallet'
@@ -570,13 +573,10 @@ const OrderTracking = () => {
                                     <span className="text-gray-500 dark:text-gray-400">{t('tracking.discount')}:</span>
                                     {couponCode && <span className="text-[10px] text-blue-500 bg-blue-50 dark:bg-blue-900/20 px-1.5 py-0.5 rounded-md">#{couponCode}</span>}
                                     {(() => {
-                                        const productDiscount = Number(discount || 0);
-                                        const couponDiscount = Math.round(Number(subTotal || 0) * (Number(discountPercentage || 0) / 100));
-                                        const totalD = productDiscount + couponDiscount;
-                                        if (subTotal > 0 && totalD > 0) {
+                                        if (invoiceSubtotal > 0 && invoiceDiscount > 0) {
                                             return (
                                                 <span className="text-[10px] bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 px-2 py-0.5 rounded-full border border-red-200 dark:border-red-800/50 font-black">
-                                                    {(Math.round((totalD / subTotal) * 100))}%
+                                                    {(Math.round((invoiceDiscount / invoiceSubtotal) * 100))}%
                                                 </span>
                                             );
                                         }
@@ -584,12 +584,7 @@ const OrderTracking = () => {
                                     })()}
                                 </div>
                                 <span className="text-red-500 dark:text-red-400 font-bold">
-                                    {(() => {
-                                        const productDiscount = Number(discount || 0);
-                                        const couponDiscount = Math.round(Number(subTotal || 0) * (Number(discountPercentage || 0) / 100));
-                                        const totalD = productDiscount + couponDiscount;
-                                        return totalD > 0 ? `- ${formatPrice(totalD, currency || 'YER')}` : '0';
-                                    })()}
+                                    {invoiceDiscount > 0 ? `- ${formatPrice(invoiceDiscount, currency || 'YER')}` : '0'}
                                 </span>
                             </div>
                             <div className="flex justify-between text-sm">
