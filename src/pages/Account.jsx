@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
-import { CheckCircle2, Pencil, Upload, X, XCircle } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, Pencil, Upload, X, XCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { db } from '../lib/firebase';
 import { clearCustomerPhoneWalletId, getPhoneWalletId, hashWalletPin, isValidWalletPin, setCustomerPhoneWalletId } from '../lib/wallet';
@@ -103,12 +103,14 @@ const Account = () => {
     const [authLoading, setAuthLoading] = useState(false);
     const [profileError, setProfileError] = useState('');
     const [profileSaving, setProfileSaving] = useState(false);
+    const [showProfilePassword, setShowProfilePassword] = useState(false);
 
     const openEditor = () => {
         let savedPassword = '';
         try { savedPassword = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null')?.password || ''; } catch { savedPassword = ''; }
         setDraft({ ...profile, password: savedPassword });
         setProfileError('');
+        setShowProfilePassword(false);
         setIsEditing(true);
     };
 
@@ -360,7 +362,7 @@ const Account = () => {
                             <img src={profile.avatar} alt={isArabic ? 'صورة الحساب' : 'Account avatar'} className="h-full w-full object-contain" />
                         </div>
                         <div className="min-w-0 text-right">
-                            <h1 className="truncate text-lg font-black leading-relaxed text-gray-900 dark:text-white sm:text-xl">{profile.name}</h1>
+                            <h1 className="text-lg font-black leading-[1.8] text-gray-900 dark:text-white sm:text-xl">{profile.name}</h1>
                             <p className="mt-1 truncate text-xs font-bold leading-relaxed text-gray-500 dark:text-gray-400 sm:text-sm" dir="ltr">
                                 {profile.phone || (isArabic ? 'لم يتم تسجيل رقم الهاتف' : 'Phone number not registered')}
                             </p>
@@ -427,16 +429,21 @@ const Account = () => {
 
                         <label className="mt-3 block space-y-1.5">
                             <span className="relative -translate-x-[5px] block text-xs font-black text-gray-600 dark:text-gray-300">{isArabic ? 'كلمة المرور' : 'Password'}</span>
-                            <input
-                                type="password"
-                                inputMode="numeric"
-                                maxLength={6}
-                                value={draft.password || ''}
-                                onChange={event => setDraft(previous => ({ ...previous, password: event.target.value.replace(/[^0-9]/g, '').slice(0, 6) }))}
-                                placeholder={isArabic ? 'أدخل 6 أرقام' : 'Enter 6 digits'}
-                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-center text-sm font-bold leading-relaxed text-gray-900 outline-none focus:border-blue-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
-                                dir="ltr"
-                            />
+                            <div className="relative">
+                                <input
+                                    type={showProfilePassword ? 'text' : 'password'}
+                                    inputMode="numeric"
+                                    maxLength={6}
+                                    value={draft.password || ''}
+                                    onChange={event => setDraft(previous => ({ ...previous, password: event.target.value.replace(/[^0-9]/g, '').slice(0, 6) }))}
+                                    placeholder={isArabic ? 'أدخل 6 أرقام' : 'Enter 6 digits'}
+                                    className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-11 pr-3 text-center text-sm font-bold leading-[1.8] text-gray-900 outline-none focus:border-blue-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                                    dir="ltr"
+                                />
+                                <button type="button" onClick={() => setShowProfilePassword(value => !value)} aria-label={showProfilePassword ? (isArabic ? 'إخفاء كلمة المرور' : 'Hide password') : (isArabic ? 'إظهار كلمة المرور' : 'Show password')} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-gray-500 transition hover:bg-gray-200 hover:text-blue-600 dark:hover:bg-white/10 dark:hover:text-blue-400">
+                                    {showProfilePassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                                </button>
+                            </div>
                         </label>
                         {profileError && <p aria-live="polite" className="mt-3 text-center text-xs font-bold text-red-500">{profileError}</p>}
 
