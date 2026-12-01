@@ -318,10 +318,7 @@ const OrderTracking = () => {
     const invoiceDiscount = Math.max(0, Number(discount || 0) || percentageDiscount);
     const walletDiscount = Math.max(0, Number(order.walletApplied ?? formData?.walletApplied ?? 0));
     const invoiceTotal = Math.max(0, Number(order.amountDueAfterWallet ?? Number(total || 0) - walletDiscount));
-    const walletWasUsed = Number(order.walletApplied || formData?.walletApplied || 0) > 0;
-    const selectedPaymentMethod = walletWasUsed
-        ? 'wallet'
-        : String(order.paymentMethod || formData?.paymentMethod || '').trim().toLowerCase();
+    const selectedPaymentMethod = String(order.paymentMethod || formData?.paymentMethod || '').trim().toLowerCase();
     const isWhatsAppPayment = selectedPaymentMethod === 'whatsapp';
     const isJibWalletPayment = ['wallet', 'jib', 'jib_wallet'].includes(selectedPaymentMethod);
     const selectedCustomMethod = (Array.isArray(paymentSettings.custom_methods) ? paymentSettings.custom_methods : [])
