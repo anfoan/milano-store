@@ -51,14 +51,31 @@ const verifyCustomerAccountFromCloud = async (phone, password) => {
 const syncCustomerProfileToCloud = async ({ previousPhone, phone, password, name }) => {
     const walletId = getPhoneWalletId(previousPhone);
     if (!walletId || !isValidWalletPin(password)) throw new Error('INVALID_ACCOUNT_DATA');
-    await updateDoc(doc(db, 'customer_wallets', walletId), {
-        phone,
-        customerName: name || DEFAULT_PROFILE.name,
-        pinHash: await hashWalletPin(password),
-        pinConfigured: true,
-        deviceBound: true,
-        updatedAt: serverTimestamp()
-    });
+    const walletRef = doc(db, 'customer_wallets', walletId);
+    const pinHash = await hashWalletPin(password);
+    const existingWallet = await getDoc(walletRef);
+    if (existingWallet.exists()) {
+        await updateDoc(walletRef, {
+            phone,
+            customerName: name || DEFAULT_PROFILE.name,
+            pinHash,
+            pinConfigured: true,
+            deviceBound: true,
+            updatedAt: serverTimestamp()
+        });
+    } else {
+        await setDoc(walletRef, {
+            walletId,
+            phone,
+            customerName: name || DEFAULT_PROFILE.name,
+            balance: 0,
+            pinHash,
+            pinConfigured: true,
+            deviceBound: true,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+        });
+    }
     await setDoc(doc(db, 'wallet_customer_credentials', walletId), {
         walletId,
         phone,
