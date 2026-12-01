@@ -321,8 +321,8 @@ const Account = () => {
                             <img src={profile.avatar} alt={isArabic ? 'صورة الحساب' : 'Account avatar'} className="h-full w-full object-contain" />
                         </div>
                         <div className="min-w-0 text-right">
-                            <h1 className="truncate text-lg font-black text-gray-900 dark:text-white sm:text-xl">{profile.name}</h1>
-                            <p className="mt-1 truncate text-xs font-bold text-gray-500 dark:text-gray-400 sm:text-sm" dir="ltr">
+                            <h1 className="truncate text-lg font-black leading-relaxed text-gray-900 dark:text-white sm:text-xl">{profile.name}</h1>
+                            <p className="mt-1 truncate text-xs font-bold leading-relaxed text-gray-500 dark:text-gray-400 sm:text-sm" dir="ltr">
                                 {profile.phone || (isArabic ? 'لم يتم تسجيل رقم الهاتف' : 'Phone number not registered')}
                             </p>
                         </div>
@@ -356,7 +356,7 @@ const Account = () => {
                                     type="text"
                                     value={draft.name}
                                     onChange={event => setDraft(previous => ({ ...previous, name: event.target.value }))}
-                                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-bold text-gray-900 outline-none focus:border-blue-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-bold leading-relaxed text-gray-900 outline-none focus:border-blue-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
                                 />
                             </label>
                             <label className="space-y-1.5">
@@ -369,7 +369,7 @@ const Account = () => {
                                         onChange={handlePhoneChange}
                                         maxLength={9}
                                         placeholder={isArabic ? 'أدخل رقم الهاتف' : 'Enter phone number'}
-                                        className={`w-full rounded-xl border bg-gray-50 py-2.5 pl-11 pr-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-blue-500 dark:bg-white/5 dark:text-white ${phoneHasValue && !phoneIsValid ? 'border-red-400 dark:border-red-400' : phoneIsValid ? 'border-green-500 dark:border-green-500' : 'border-gray-200 dark:border-white/10'}`}
+                                        className={`w-full rounded-xl border bg-gray-50 py-2.5 pl-11 pr-3 text-right text-sm font-bold leading-relaxed text-gray-900 outline-none focus:border-blue-500 dark:bg-white/5 dark:text-white ${phoneHasValue && !phoneIsValid ? 'border-red-400 dark:border-red-400' : phoneIsValid ? 'border-green-500 dark:border-green-500' : 'border-gray-200 dark:border-white/10'}`}
                                         dir="ltr"
                                     />
                                     {phoneHasValue && (
