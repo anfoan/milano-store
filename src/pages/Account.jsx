@@ -390,7 +390,7 @@ const Account = () => {
                         type="button"
                         onClick={openEditor}
                         aria-label={isArabic ? 'تعديل بيانات الحساب' : 'Edit account details'}
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-blue-600 transition-colors hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-400/10 sm:h-11 sm:w-11"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition-colors hover:bg-blue-100 dark:bg-blue-400/10 dark:text-blue-400 dark:hover:bg-blue-400/20 sm:h-11 sm:w-11"
                     >
                         <Pencil size={22} strokeWidth={2.5} />
                     </button>
