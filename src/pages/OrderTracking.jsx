@@ -602,7 +602,7 @@ const OrderTracking = () => {
                                 </span>
                             </div>
                             <div className="border-t border-gray-200 dark:border-white/10 pt-4 mt-4 flex justify-between text-lg text-blue-600 dark:text-brand-blue font-black transition-colors">
-                                <span>{t('tracking.grand_total')}</span>
+                                <span>{language === 'ar' ? 'الإجمالي النهائي:' : 'Final total:'}</span>
                                 <span>
                                     {formatPrice(invoiceTotal, currency || 'YER')}
                                 </span>
