@@ -196,7 +196,11 @@ const Account = () => {
             setAuthError(isArabic ? 'الرقم غير صحيح' : 'Invalid phone number');
             return;
         }
-        if (!authPassword || authPassword !== confirmPassword) {
+        if (!/^[0-9]{6}$/.test(authPassword)) {
+            setAuthError(isArabic ? 'الرمز السري يجب أن يتكون من 6 أرقام' : 'Password must contain exactly 6 digits');
+            return;
+        }
+        if (authPassword !== confirmPassword) {
             setAuthError(isArabic ? 'الرمز السري وتأكيده غير متطابقين' : 'Passwords do not match');
             return;
         }
@@ -273,15 +277,19 @@ const Account = () => {
                                     <div className="grid gap-3 sm:grid-cols-2" dir="rtl">
                                         <input
                                             type="password"
+                                            inputMode="numeric"
+                                            maxLength={6}
                                             value={authPassword}
-                                            onChange={event => { setAuthPassword(event.target.value); setAuthError(''); }}
+                                            onChange={event => { setAuthPassword(event.target.value.replace(/[^0-9]/g, '').slice(0, 6)); setAuthError(''); }}
                                             placeholder={isArabic ? 'الرمز السري' : 'Password'}
                                             className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
                                         />
                                         <input
                                             type="password"
+                                            inputMode="numeric"
+                                            maxLength={6}
                                             value={confirmPassword}
-                                            onChange={event => { setConfirmPassword(event.target.value); setAuthError(''); }}
+                                            onChange={event => { setConfirmPassword(event.target.value.replace(/[^0-9]/g, '').slice(0, 6)); setAuthError(''); }}
                                             placeholder={isArabic ? 'تأكيد الرمز' : 'Confirm password'}
                                             className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
                                         />
