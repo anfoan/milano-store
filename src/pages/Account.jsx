@@ -58,6 +58,14 @@ const syncCustomerProfileToCloud = async ({ walletId: savedWalletId, previousPho
     const walletId = savedWalletId || getPhoneWalletId(previousPhone);
     if (!walletId || !isValidWalletPin(password)) throw new Error('INVALID_ACCOUNT_DATA');
     const walletRef = doc(db, 'customer_wallets', walletId);
+    const requestedWalletId = getPhoneWalletId(phone);
+    if (requestedWalletId && requestedWalletId !== walletId) {
+        const [requestedWallet, requestedCredential] = await Promise.all([
+            getDoc(doc(db, 'customer_wallets', requestedWalletId)),
+            getDoc(doc(db, 'wallet_customer_credentials', requestedWalletId))
+        ]);
+        if (requestedWallet.exists() || requestedCredential.exists()) throw new Error('PHONE_ALREADY_REGISTERED');
+    }
     const pinHash = await hashWalletPin(password);
     const existingWallet = await getDoc(walletRef);
     if (existingWallet.exists()) {
@@ -156,9 +164,11 @@ const Account = () => {
             setIsEditing(false);
         } catch (error) {
             console.error('Customer profile sync failed:', error);
-            setProfileError(error?.message === 'ACCOUNT_RECORD_NOT_FOUND'
-                ? (isArabic ? 'لم يتم العثور على سجل حساب العميل' : 'Customer account record was not found')
-                : (isArabic ? 'تعذر حفظ بيانات الحساب' : 'Unable to save account details'));
+            setProfileError(error?.message === 'PHONE_ALREADY_REGISTERED'
+                ? (isArabic ? 'عذراً هذا الرقم مسجل من قبل.' : 'Sorry, this phone number is already registered.')
+                : error?.message === 'ACCOUNT_RECORD_NOT_FOUND'
+                    ? (isArabic ? 'لم يتم العثور على سجل حساب العميل' : 'Customer account record was not found')
+                    : (isArabic ? 'تعذر حفظ بيانات الحساب' : 'Unable to save account details'));
         } finally {
             setProfileSaving(false);
         }
@@ -275,7 +285,7 @@ const Account = () => {
             setAuthError('');
         } catch (error) {
             setAuthError(error?.message === 'PHONE_ALREADY_REGISTERED'
-                ? (isArabic ? 'رقم الهاتف مسجل مسبقًا' : 'Phone number is already registered')
+                ? (isArabic ? 'عذراً هذا الرقم مسجل من قبل.' : 'Sorry, this phone number is already registered.')
                 : (isArabic ? 'تعذر إنشاء الحساب' : 'Unable to create the account'));
         } finally {
             setAuthLoading(false);
