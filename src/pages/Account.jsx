@@ -24,10 +24,9 @@ const saveCustomerAccountToCloud = async ({ phone, password, name }) => {
     const walletId = getPhoneWalletId(phone);
     if (!walletId || !isValidWalletPin(password)) throw new Error('INVALID_ACCOUNT_DATA');
     const credentialRef = doc(db, 'wallet_customer_credentials', walletId);
-    const existingCredential = await getDoc(credentialRef);
     const walletRef = doc(db, 'customer_wallets', walletId);
     const existingWallet = await getDoc(walletRef);
-    if (existingCredential.exists() || existingWallet.exists()) throw new Error('PHONE_ALREADY_REGISTERED');
+    if (existingWallet.exists()) throw new Error('PHONE_ALREADY_REGISTERED');
     await setDoc(walletRef, {
         walletId,
         phone,
