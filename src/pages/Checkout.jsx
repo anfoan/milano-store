@@ -1107,11 +1107,11 @@ const Checkout = () => {
 
                         {/* Totals */}
                         <div className="space-y-4 mb-8">
-                            <div className="flex justify-between items-center text-sm font-bold">
+                            <div dir="ltr" className="flex justify-between items-center text-sm font-bold">
                                 <span className="text-gray-900 dark:text-white">{formatPrice(cartTotal)}</span>
                                 <span className="text-gray-500 dark:text-gray-400">{t('cart.subtotal')}</span>
                             </div>
-                            <div className="flex justify-between items-center text-sm font-bold">
+                            <div dir="ltr" className="flex justify-between items-center text-sm font-bold">
                                 <span className="text-red-600 dark:text-red-400">- {formatPrice(discountAmount)}</span>
                                 <div className="flex items-center gap-2 font-bold">
                                     {cartTotal > 0 && discountAmount > 0 && (
@@ -1122,13 +1122,13 @@ const Checkout = () => {
                                     <span className="text-red-600 dark:text-red-400">{language === 'ar' ? 'خصم إضافي' : t('cart.discount')}</span>
                                 </div>
                             </div>
-                            <div className="flex justify-between items-center text-sm font-bold">
+                            <div dir="ltr" className="flex justify-between items-center text-sm font-bold">
                                 <span className="text-gray-900 dark:text-white">
                                     {deliveryCost === 0 ? t('checkout.free') : formatPrice(deliveryCost)}
                                 </span>
                                 <span className="text-gray-500 dark:text-gray-400">{t('checkout.delivery_cost')}</span>
                             </div>
-                            <div className="flex justify-between items-center text-base font-black text-blue-500 pt-4 border-t border-gray-200 dark:border-white/10 mt-4">
+                            <div dir="ltr" className="flex justify-between items-center text-base font-black text-blue-500 pt-4 border-t border-gray-200 dark:border-white/10 mt-4">
                                 <span className="text-blue-500">{formatPrice(total)}</span>
                                 <span className="text-gray-900 dark:text-white">{language === 'ar' ? 'الإجمالي النهائي' : t('cart.total')}</span>
                             </div>
@@ -1143,7 +1143,7 @@ const Checkout = () => {
                         <div className={`mb-8 ${direction === 'rtl' ? 'text-right' : 'text-left'}`}>
                             <h3 className="text-gray-900 dark:text-white font-bold mb-6">{t('checkout.payment_method')}</h3>
 
-                            <div className="flex flex-col gap-4">
+                            <div dir="ltr" className="flex flex-col gap-4 items-end">
                                 {/* Store Busy Overlay for Payment Section */}
                                 {(!storeStatus || !storeStatus.isOpen) ? (
                                     <div className="text-center py-6 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-white/10">
@@ -1202,7 +1202,7 @@ const Checkout = () => {
                                                         {/* Cash on Delivery */}
                                                         {showCOD && (
                                                             <div
-                                                                className="order-2 flex items-center justify-end gap-3 cursor-pointer group"
+                                                                className="order-2 flex flex-row-reverse items-center justify-end gap-3 cursor-pointer group"
                                                                 onClick={() => setFormData(prev => ({ ...prev, paymentMethod: 'cod' }))}
                                                             >
                                                                 <span className={`font-bold text-sm flex items-center gap-2 ${formData.paymentMethod === 'cod' ? 'text-gray-900 dark:text-white' : 'text-gray-400'}`}>{paymentSettings.cod_icon && <img src={paymentSettings.cod_icon} alt="" className="h-5 w-5 rounded-md object-cover" />}{paymentSettings.cod_title || t('checkout.payment_cod')}</span>
@@ -1215,7 +1215,7 @@ const Checkout = () => {
                                                         {/* WhatsApp Payment */}
                                                         {showWhatsApp && (
                                                             <div
-                                                                className="order-3 flex items-center justify-end gap-3 cursor-pointer group"
+                                                                className="order-3 flex flex-row-reverse items-center justify-end gap-3 cursor-pointer group"
                                                                 onClick={() => setFormData(prev => ({ ...prev, paymentMethod: 'whatsapp' }))}
                                                             >
                                                                 <div className="flex flex-col items-end">
@@ -1235,7 +1235,7 @@ const Checkout = () => {
 
                                                         {/* Custom Payment Methods */}
                                                         {customMethods.map(method => (
-                                                            <div key={method.id} className="order-1 flex items-center justify-end gap-3 cursor-pointer group" onClick={() => setFormData(prev => ({ ...prev, paymentMethod: method.id }))}>
+                                                            <div key={method.id} className="order-1 flex flex-row-reverse items-center justify-end gap-3 cursor-pointer group" onClick={() => setFormData(prev => ({ ...prev, paymentMethod: method.id }))}>
                                                                 <span className={`font-bold text-sm flex items-center gap-2 ${formData.paymentMethod === method.id ? 'text-gray-900 dark:text-white' : 'text-gray-400'}`}>
                                                                     {method.iconUrl && <img src={method.iconUrl} alt="" className="h-5 w-5 rounded-md object-cover" />}
                                                                     {method.title}
