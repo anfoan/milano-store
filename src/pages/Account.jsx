@@ -61,11 +61,8 @@ const syncCustomerProfileToCloud = async ({ walletId: savedWalletId, previousPho
     const walletRef = doc(db, 'customer_wallets', walletId);
     const requestedWalletId = getPhoneWalletId(phone);
     if (requestedWalletId && requestedWalletId !== walletId) {
-        const [requestedWallet, requestedCredential] = await Promise.all([
-            getDoc(doc(db, 'customer_wallets', requestedWalletId)),
-            getDoc(doc(db, 'wallet_customer_credentials', requestedWalletId))
-        ]);
-        if (requestedWallet.exists() || requestedCredential.exists()) throw new Error('PHONE_ALREADY_REGISTERED');
+        const requestedWallet = await getDoc(doc(db, 'customer_wallets', requestedWalletId));
+        if (requestedWallet.exists()) throw new Error('PHONE_ALREADY_REGISTERED');
     }
     const pinHash = await hashWalletPin(password);
     const existingWallet = await getDoc(walletRef);
