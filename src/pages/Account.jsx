@@ -31,10 +31,10 @@ const saveCustomerAccountToCloud = async ({ phone, password, name }) => {
     await setDoc(walletRef, {
         walletId,
         phone,
-        customerName: name || DEFAULT_PROFILE.name,
         balance: 0,
         pinHash: await hashWalletPin(password),
         pinConfigured: true,
+        deviceBound: true,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
     }, { merge: true });
