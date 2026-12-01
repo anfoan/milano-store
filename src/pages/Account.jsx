@@ -91,7 +91,17 @@ const Account = () => {
     const phoneHasValue = draft.phone.length > 0;
 
     const handleAuthPhoneChange = (event) => {
-        setAuthPhone(event.target.value.replace(/\D/g, '').slice(0, 9));
+        const phone = event.target.value.replace(/\D/g, '').slice(0, 9);
+        if (phone && phone[0] !== '7') {
+            setAuthError(isArabic ? 'يجب أن يبدأ الرقم بـ 77 أو 73 أو 78 أو 71 أو 70 أو 72' : 'The number must start with 77, 73, 78, 71, 70, or 72');
+            return;
+        }
+        if (phone.length >= 2 && !PHONE_PREFIXES.some(prefix => prefix.startsWith(phone.slice(0, 2)))) {
+            setAuthPhone('7');
+            setAuthError(isArabic ? 'يجب أن يبدأ الرقم بـ 77 أو 73 أو 78 أو 71 أو 70 أو 72' : 'The number must start with 77, 73, 78, 71, 70, or 72');
+            return;
+        }
+        setAuthPhone(phone);
         setAuthError('');
     };
 
@@ -165,6 +175,7 @@ const Account = () => {
                                 onChange={handleAuthPhoneChange}
                                 maxLength={9}
                                 placeholder={isArabic ? 'رقم الهاتف' : 'Phone number'}
+                                pattern="7(7|3|8|1|0|2)[0-9]{7}"
                                 className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
                                 dir="ltr"
                             />
