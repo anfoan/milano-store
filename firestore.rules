@@ -79,8 +79,9 @@ service cloud.firestore {
         request.resource.data.pinConfigured == true &&
         request.resource.data.deviceBound == true &&
         request.resource.data.phone is string &&
+        request.resource.data.customerName is string &&
         request.resource.data.pinHash is string &&
-        request.resource.data.keys().hasOnly(['walletId', 'phone', 'balance', 'pinHash', 'pinConfigured', 'deviceBound', 'createdAt', 'updatedAt']);
+        request.resource.data.keys().hasOnly(['walletId', 'phone', 'customerName', 'balance', 'pinHash', 'pinConfigured', 'deviceBound', 'createdAt', 'updatedAt']);
       allow update: if isAdmin() || validWalletPinUpdate() || validWalletDebit();
       allow delete: if isAdmin();
 
@@ -97,7 +98,7 @@ service cloud.firestore {
           request.resource.data.deviceBound == true &&
           request.resource.data.phone is string &&
           request.resource.data.pinHash is string &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone', 'pinHash', 'pinConfigured', 'deviceBound', 'updatedAt']);
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone', 'customerName', 'pinHash', 'pinConfigured', 'deviceBound', 'updatedAt']);
       }
       function validWalletDebit() {
         return walletIsEnabled() && request.resource.data.walletId == resource.data.walletId &&

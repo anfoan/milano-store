@@ -30,6 +30,7 @@ const saveCustomerAccountToCloud = async ({ phone, password, name }) => {
     await setDoc(walletRef, {
         walletId,
         phone,
+        customerName: name || DEFAULT_PROFILE.name,
         balance: 0,
         pinHash: await hashWalletPin(password),
         pinConfigured: true,
@@ -47,11 +48,12 @@ const verifyCustomerAccountFromCloud = async (phone, password) => {
     return credentialSnapshot.exists() && credentialSnapshot.data()?.password === password;
 };
 
-const syncCustomerProfileToCloud = async ({ previousPhone, phone, password }) => {
+const syncCustomerProfileToCloud = async ({ previousPhone, phone, password, name }) => {
     const walletId = getPhoneWalletId(previousPhone);
     if (!walletId || !isValidWalletPin(password)) throw new Error('INVALID_ACCOUNT_DATA');
     await updateDoc(doc(db, 'customer_wallets', walletId), {
         phone,
+        customerName: name || DEFAULT_PROFILE.name,
         pinHash: await hashWalletPin(password),
         pinConfigured: true,
         deviceBound: true,
@@ -134,7 +136,7 @@ const Account = () => {
         setProfileSaving(true);
         setProfileError('');
         try {
-            await syncCustomerProfileToCloud({ previousPhone: profile.phone, phone: nextProfile.phone, password: draft.password });
+            await syncCustomerProfileToCloud({ previousPhone: profile.phone, phone: nextProfile.phone, password: draft.password, name: nextProfile.name });
             localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: nextProfile.phone, password: draft.password }));
             setProfile(nextProfile);
             localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
