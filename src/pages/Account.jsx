@@ -241,7 +241,7 @@ const Account = () => {
                                     value={authName}
                                     onChange={event => setAuthName(event.target.value)}
                                     placeholder={isArabic ? 'الاسم' : 'Name'}
-                                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold leading-relaxed text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
                                 />
                             )}
                             <input
@@ -252,7 +252,7 @@ const Account = () => {
                                 maxLength={9}
                                 placeholder={isArabic ? 'رقم الهاتف' : 'Phone number'}
                                 pattern="7(7|3|8|1|0|2)[0-9]{7}"
-                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold leading-relaxed text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
                                 dir="ltr"
                             />
 
@@ -263,7 +263,7 @@ const Account = () => {
                                         value={authPassword}
                                         onChange={event => { setAuthPassword(event.target.value); setAuthError(''); }}
                                         placeholder={isArabic ? 'كلمة المرور' : 'Password'}
-                                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold leading-relaxed text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
                                     />
                                     <button type="button" disabled={authLoading} onClick={handleLogin} className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-black text-white transition-colors hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60">
                                         {isArabic ? 'تسجيل دخول' : 'Log in'}
@@ -282,7 +282,7 @@ const Account = () => {
                                             value={authPassword}
                                             onChange={event => { setAuthPassword(event.target.value.replace(/[^0-9]/g, '').slice(0, 6)); setAuthError(''); }}
                                             placeholder={isArabic ? 'الرمز السري' : 'Password'}
-                                            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                                            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold leading-relaxed text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
                                         />
                                         <input
                                             type="password"
@@ -291,7 +291,7 @@ const Account = () => {
                                             value={confirmPassword}
                                             onChange={event => { setConfirmPassword(event.target.value.replace(/[^0-9]/g, '').slice(0, 6)); setAuthError(''); }}
                                             placeholder={isArabic ? 'تأكيد الرمز' : 'Confirm password'}
-                                            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                                            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold leading-relaxed text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
                                         />
                                     </div>
                                     <div className="flex items-center gap-2">
