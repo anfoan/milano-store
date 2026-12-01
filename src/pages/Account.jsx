@@ -50,8 +50,9 @@ const saveCustomerAccountToCloud = async ({ phone, password, name }) => {
 const verifyCustomerAccountFromCloud = async (phone, password) => {
     const walletId = getPhoneWalletId(phone);
     if (!walletId) return false;
-    const credentialSnapshot = await getDoc(doc(db, 'wallet_customer_credentials', walletId));
-    return credentialSnapshot.exists() && credentialSnapshot.data()?.password === password;
+    const walletSnapshot = await getDoc(doc(db, 'customer_wallets', walletId));
+    if (!walletSnapshot.exists()) return false;
+    return walletSnapshot.data()?.pinHash === await hashWalletPin(password);
 };
 
 const syncCustomerProfileToCloud = async ({ walletId: savedWalletId, previousPhone, phone, password, name }) => {
@@ -126,6 +127,7 @@ const Account = () => {
     const [profileError, setProfileError] = useState('');
     const [profileSaving, setProfileSaving] = useState(false);
     const [showProfilePassword, setShowProfilePassword] = useState(false);
+    const [showAuthPassword, setShowAuthPassword] = useState(false);
 
     const openEditor = () => {
         let savedPassword = '';
@@ -212,6 +214,7 @@ const Account = () => {
         setAuthPassword('');
         setConfirmPassword('');
         setAuthError('');
+        setShowAuthPassword(false);
     };
 
     const handleLogout = () => {
@@ -325,13 +328,18 @@ const Account = () => {
 
                             {authMode === 'login' ? (
                                 <>
-                                    <input
-                                        type="password"
-                                        value={authPassword}
-                                        onChange={event => { setAuthPassword(event.target.value); setAuthError(''); }}
-                                        placeholder={isArabic ? 'كلمة المرور' : 'Password'}
-                                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold leading-relaxed text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
-                                    />
+                                    <div className="relative">
+                                        <input
+                                            type={showAuthPassword ? 'text' : 'password'}
+                                            value={authPassword}
+                                            onChange={event => { setAuthPassword(event.target.value); setAuthError(''); }}
+                                            placeholder={isArabic ? 'كلمة المرور' : 'Password'}
+                                            className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3 pl-11 pr-3 text-right text-sm font-bold leading-relaxed text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                                        />
+                                        <button type="button" onClick={() => setShowAuthPassword(value => !value)} aria-label={showAuthPassword ? (isArabic ? 'إخفاء كلمة المرور' : 'Hide password') : (isArabic ? 'إظهار كلمة المرور' : 'Show password')} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-gray-500 transition hover:bg-gray-200 hover:text-blue-600 dark:hover:bg-white/10 dark:hover:text-blue-400">
+                                            {showAuthPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                                        </button>
+                                    </div>
                                     <button type="button" disabled={authLoading} onClick={handleLogin} className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-black text-white transition-colors hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60">
                                         {isArabic ? 'تسجيل دخول' : 'Log in'}
                                     </button>
