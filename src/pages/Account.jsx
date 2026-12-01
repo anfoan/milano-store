@@ -331,8 +331,10 @@ const Account = () => {
                                     <div className="relative">
                                         <input
                                             type={showAuthPassword ? 'text' : 'password'}
+                                            inputMode="numeric"
+                                            maxLength={6}
                                             value={authPassword}
-                                            onChange={event => { setAuthPassword(event.target.value); setAuthError(''); }}
+                                            onChange={event => { setAuthPassword(event.target.value.replace(/[^0-9]/g, '').slice(0, 6)); setAuthError(''); }}
                                             placeholder={isArabic ? 'كلمة المرور' : 'Password'}
                                             className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3 pl-11 pr-3 text-right text-sm font-bold leading-relaxed text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
                                         />
