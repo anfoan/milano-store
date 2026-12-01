@@ -93,12 +93,12 @@ const Account = () => {
     const handleAuthPhoneChange = (event) => {
         const phone = event.target.value.replace(/\D/g, '').slice(0, 9);
         if (phone && phone[0] !== '7') {
-            setAuthError(isArabic ? 'يجب أن يبدأ الرقم بـ 77 أو 73 أو 78 أو 71 أو 70 أو 72' : 'The number must start with 77, 73, 78, 71, 70, or 72');
+            setAuthError(isArabic ? 'الرقم غير صحيح' : 'Invalid phone number');
             return;
         }
         if (phone.length >= 2 && !PHONE_PREFIXES.some(prefix => prefix.startsWith(phone.slice(0, 2)))) {
             setAuthPhone('7');
-            setAuthError(isArabic ? 'يجب أن يبدأ الرقم بـ 77 أو 73 أو 78 أو 71 أو 70 أو 72' : 'The number must start with 77, 73, 78, 71, 70, or 72');
+            setAuthError(isArabic ? 'الرقم غير صحيح' : 'Invalid phone number');
             return;
         }
         setAuthPhone(phone);
