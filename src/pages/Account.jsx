@@ -249,10 +249,10 @@ const Account = () => {
                                         placeholder={isArabic ? 'كلمة المرور' : 'Password'}
                                         className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
                                     />
-                                    <button type="button" disabled={authLoading} onClick={handleLogin} className="w-full rounded-xl bg-green-600 px-4 py-3 text-sm font-black text-white transition-colors hover:bg-green-700 disabled:cursor-wait disabled:opacity-60">
+                                    <button type="button" disabled={authLoading} onClick={handleLogin} className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-black text-white transition-colors hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60">
                                         {isArabic ? 'تسجيل دخول' : 'Log in'}
                                     </button>
-                                    <button type="button" onClick={() => showAuthMode('signup')} className="w-full pt-1 text-sm font-black text-blue-600 hover:text-blue-700 dark:text-blue-400">
+                                    <button type="button" onClick={() => showAuthMode('signup')} className="w-full pt-1 text-sm font-black text-green-600 hover:text-green-700 dark:text-green-400">
                                         {isArabic ? 'إنشاء حساب جديد' : 'Create a new account'}
                                     </button>
                                 </>
