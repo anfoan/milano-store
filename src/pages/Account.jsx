@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { CheckCircle2, Pencil, Upload, X, XCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { db } from '../lib/firebase';
@@ -47,6 +47,24 @@ const verifyCustomerAccountFromCloud = async (phone, password) => {
     return credentialSnapshot.exists() && credentialSnapshot.data()?.password === password;
 };
 
+const syncCustomerProfileToCloud = async ({ previousPhone, phone, password }) => {
+    const walletId = getPhoneWalletId(previousPhone);
+    if (!walletId || !isValidWalletPin(password)) throw new Error('INVALID_ACCOUNT_DATA');
+    await updateDoc(doc(db, 'customer_wallets', walletId), {
+        phone,
+        pinHash: await hashWalletPin(password),
+        pinConfigured: true,
+        deviceBound: true,
+        updatedAt: serverTimestamp()
+    });
+    await setDoc(doc(db, 'wallet_customer_credentials', walletId), {
+        walletId,
+        phone,
+        password,
+        updatedAt: serverTimestamp()
+    }, { merge: true });
+};
+
 const loadSession = () => {
     if (typeof window === 'undefined') return true;
     return localStorage.getItem(SESSION_STORAGE_KEY) !== 'logged_out';
@@ -83,27 +101,48 @@ const Account = () => {
     const [confirmPassword, setConfirmPassword] = useState('');
     const [authError, setAuthError] = useState('');
     const [authLoading, setAuthLoading] = useState(false);
+    const [profileError, setProfileError] = useState('');
+    const [profileSaving, setProfileSaving] = useState(false);
 
     const openEditor = () => {
-        setDraft(profile);
+        let savedPassword = '';
+        try { savedPassword = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null')?.password || ''; } catch { savedPassword = ''; }
+        setDraft({ ...profile, password: savedPassword });
+        setProfileError('');
         setIsEditing(true);
     };
 
     const closeEditor = () => {
         setDraft(profile);
+        setProfileError('');
         setIsEditing(false);
     };
 
-    const saveProfile = () => {
+    const saveProfile = async () => {
         const nextProfile = {
-            ...draft,
+            avatar: draft.avatar,
             name: draft.name.trim() || DEFAULT_PROFILE.name,
             phone: draft.phone
         };
         if (!isValidPhone(nextProfile.phone)) return;
-        setProfile(nextProfile);
-        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
-        setIsEditing(false);
+        if (!/^[0-9]{6}$/.test(String(draft.password || ''))) {
+            setProfileError(isArabic ? 'كلمة المرور يجب أن تتكون من 6 أرقام' : 'Password must contain exactly 6 digits');
+            return;
+        }
+        setProfileSaving(true);
+        setProfileError('');
+        try {
+            await syncCustomerProfileToCloud({ previousPhone: profile.phone, phone: nextProfile.phone, password: draft.password });
+            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: nextProfile.phone, password: draft.password }));
+            setProfile(nextProfile);
+            localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+            setIsEditing(false);
+        } catch (error) {
+            console.error('Customer profile sync failed:', error);
+            setProfileError(isArabic ? 'تعذر حفظ بيانات الحساب' : 'Unable to save account details');
+        } finally {
+            setProfileSaving(false);
+        }
     };
 
     const handleAvatarChange = (event) => {
@@ -386,6 +425,21 @@ const Account = () => {
                             </label>
                         </div>
 
+                        <label className="mt-3 block space-y-1.5">
+                            <span className="relative -translate-x-[5px] block text-xs font-black text-gray-600 dark:text-gray-300">{isArabic ? 'كلمة المرور' : 'Password'}</span>
+                            <input
+                                type="password"
+                                inputMode="numeric"
+                                maxLength={6}
+                                value={draft.password || ''}
+                                onChange={event => setDraft(previous => ({ ...previous, password: event.target.value.replace(/[^0-9]/g, '').slice(0, 6) }))}
+                                placeholder={isArabic ? 'أدخل 6 أرقام' : 'Enter 6 digits'}
+                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-center text-sm font-bold leading-relaxed text-gray-900 outline-none focus:border-blue-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                                dir="ltr"
+                            />
+                        </label>
+                        {profileError && <p aria-live="polite" className="mt-3 text-center text-xs font-bold text-red-500">{profileError}</p>}
+
                         <label className="hidden">
                             <Upload size={17} />
                             <span>{isArabic ? 'تغيير الصورة الشخصية' : 'Change profile picture'}</span>
@@ -396,8 +450,8 @@ const Account = () => {
                             <button type="button" onClick={closeEditor} className="rounded-xl px-4 py-2 text-xs font-black text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10">
                                 {isArabic ? 'إلغاء' : 'Cancel'}
                             </button>
-                            <button type="button" onClick={saveProfile} disabled={!phoneIsValid} className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-black text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
-                                {isArabic ? 'حفظ' : 'Save'}
+                            <button type="button" onClick={saveProfile} disabled={!phoneIsValid || profileSaving} className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-black text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
+                                {profileSaving ? (isArabic ? 'جارٍ الحفظ...' : 'Saving...') : (isArabic ? 'حفظ' : 'Save')}
                             </button>
                         </div>
                     </div>
