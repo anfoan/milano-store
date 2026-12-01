@@ -481,7 +481,7 @@ const Account = () => {
                     </div>
                 )}
 
-                <button type="button" onClick={handleLogout} className="mt-8 block w-full text-center text-sm font-black text-red-500 hover:text-red-600">
+                <button type="button" onClick={handleLogout} className="mx-auto mt-10 block w-fit rounded-lg bg-red-500/10 px-4 py-1.5 text-center text-sm font-black text-red-500 hover:bg-red-500/15 hover:text-red-600">
                     {isArabic ? 'تسجيل الخروج' : 'Log out'}
                 </button>
             </div>
