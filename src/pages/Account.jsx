@@ -77,6 +77,7 @@ const Account = () => {
     const [isEditing, setIsEditing] = useState(false);
     const [isAuthenticated, setIsAuthenticated] = useState(loadSession);
     const [authMode, setAuthMode] = useState('login');
+    const [authName, setAuthName] = useState('');
     const [authPhone, setAuthPhone] = useState('');
     const [authPassword, setAuthPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -138,6 +139,7 @@ const Account = () => {
 
     const showAuthMode = (mode) => {
         setAuthMode(mode);
+        setAuthName('');
         setAuthPhone('');
         setAuthPassword('');
         setConfirmPassword('');
@@ -199,9 +201,9 @@ const Account = () => {
         }
         setAuthLoading(true);
         try {
-            await saveCustomerAccountToCloud({ phone: authPhone, password: authPassword, name: profile.name });
+            await saveCustomerAccountToCloud({ phone: authPhone, password: authPassword, name: authName.trim() || profile.name });
             localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: authPhone, password: authPassword }));
-            const nextProfile = { ...profile, phone: authPhone };
+            const nextProfile = { ...profile, name: authName.trim() || profile.name, phone: authPhone };
             setProfile(nextProfile);
             setDraft(nextProfile);
             localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
@@ -228,6 +230,15 @@ const Account = () => {
                         </h1>
 
                         <div className="mt-6 space-y-3">
+                            {authMode === 'signup' && (
+                                <input
+                                    type="text"
+                                    value={authName}
+                                    onChange={event => setAuthName(event.target.value)}
+                                    placeholder={isArabic ? 'الاسم' : 'Name'}
+                                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                                />
+                            )}
                             <input
                                 type="tel"
                                 inputMode="numeric"
