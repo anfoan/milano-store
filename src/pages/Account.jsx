@@ -1,6 +1,9 @@
 import { useState } from 'react';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { CheckCircle2, Pencil, Upload, X, XCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { db } from '../lib/firebase';
+import { clearCustomerPhoneWalletId, getPhoneWalletId, hashWalletPin, isValidWalletPin, setCustomerPhoneWalletId } from '../lib/wallet';
 
 const PROFILE_STORAGE_KEY = 'milano_customer_profile';
 const AUTH_STORAGE_KEY = 'milano_customer_auth';
@@ -16,6 +19,33 @@ const PHONE_PREFIXES = ['77', '73', '78', '71', '70', '72'];
 const isValidPhone = (phone) => (
     phone.length === 9 && PHONE_PREFIXES.some(prefix => phone.startsWith(prefix))
 );
+
+const saveCustomerAccountToCloud = async ({ phone, password, name }) => {
+    const walletId = getPhoneWalletId(phone);
+    if (!walletId || !isValidWalletPin(password)) throw new Error('INVALID_ACCOUNT_DATA');
+    const credentialRef = doc(db, 'wallet_customer_credentials', walletId);
+    const existingCredential = await getDoc(credentialRef);
+    if (existingCredential.exists()) throw new Error('PHONE_ALREADY_REGISTERED');
+    const walletRef = doc(db, 'customer_wallets', walletId);
+    await setDoc(walletRef, {
+        walletId,
+        phone,
+        customerName: name || DEFAULT_PROFILE.name,
+        balance: 0,
+        pinHash: await hashWalletPin(password),
+        pinConfigured: true,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+    }, { merge: true });
+    await setDoc(credentialRef, { walletId, phone, password, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }, { merge: true });
+};
+
+const verifyCustomerAccountFromCloud = async (phone, password) => {
+    const walletId = getPhoneWalletId(phone);
+    if (!walletId) return false;
+    const credentialSnapshot = await getDoc(doc(db, 'wallet_customer_credentials', walletId));
+    return credentialSnapshot.exists() && credentialSnapshot.data()?.password === password;
+};
 
 const loadSession = () => {
     if (typeof window === 'undefined') return true;
@@ -51,6 +81,7 @@ const Account = () => {
     const [authPassword, setAuthPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [authError, setAuthError] = useState('');
+    const [authLoading, setAuthLoading] = useState(false);
 
     const openEditor = () => {
         setDraft(profile);
@@ -115,17 +146,33 @@ const Account = () => {
 
     const handleLogout = () => {
         localStorage.setItem(SESSION_STORAGE_KEY, 'logged_out');
+        clearCustomerPhoneWalletId();
         setIsEditing(false);
         setIsAuthenticated(false);
         showAuthMode('login');
     };
 
-    const handleLogin = () => {
+    const handleLogin = async () => {
         if (!isValidPhone(authPhone)) {
             setAuthError(isArabic ? 'الرقم غير صحيح' : 'Invalid phone number');
             return;
         }
+        setAuthLoading(true);
         try {
+            let cloudAccountValid = false;
+            try {
+                cloudAccountValid = await verifyCustomerAccountFromCloud(authPhone, authPassword);
+            } catch {
+                // Keep existing local sessions usable while Firebase reconnects.
+            }
+            if (cloudAccountValid) {
+                localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: authPhone, password: authPassword }));
+                setCustomerPhoneWalletId(authPhone);
+                localStorage.setItem(SESSION_STORAGE_KEY, 'logged_in');
+                setIsAuthenticated(true);
+                setAuthError('');
+                return;
+            }
             const savedAuth = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
             if (!savedAuth || savedAuth.phone !== authPhone || savedAuth.password !== authPassword) {
                 setAuthError(isArabic ? 'رقم الهاتف أو كلمة المرور غير صحيحة' : 'Incorrect phone number or password');
@@ -136,10 +183,12 @@ const Account = () => {
             setAuthError('');
         } catch {
             setAuthError(isArabic ? 'تعذر تسجيل الدخول' : 'Unable to log in');
+        } finally {
+            setAuthLoading(false);
         }
     };
 
-    const handleSignup = () => {
+    const handleSignup = async () => {
         if (!isValidPhone(authPhone)) {
             setAuthError(isArabic ? 'الرقم غير صحيح' : 'Invalid phone number');
             return;
@@ -148,14 +197,25 @@ const Account = () => {
             setAuthError(isArabic ? 'الرمز السري وتأكيده غير متطابقين' : 'Passwords do not match');
             return;
         }
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: authPhone, password: authPassword }));
-        const nextProfile = { ...profile, phone: authPhone };
-        setProfile(nextProfile);
-        setDraft(nextProfile);
-        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
-        localStorage.setItem(SESSION_STORAGE_KEY, 'logged_in');
-        setIsAuthenticated(true);
-        setAuthError('');
+        setAuthLoading(true);
+        try {
+            await saveCustomerAccountToCloud({ phone: authPhone, password: authPassword, name: profile.name });
+            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: authPhone, password: authPassword }));
+            const nextProfile = { ...profile, phone: authPhone };
+            setProfile(nextProfile);
+            setDraft(nextProfile);
+            localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+            setCustomerPhoneWalletId(authPhone);
+            localStorage.setItem(SESSION_STORAGE_KEY, 'logged_in');
+            setIsAuthenticated(true);
+            setAuthError('');
+        } catch (error) {
+            setAuthError(error?.message === 'PHONE_ALREADY_REGISTERED'
+                ? (isArabic ? 'رقم الهاتف مسجل مسبقًا' : 'Phone number is already registered')
+                : (isArabic ? 'تعذر إنشاء الحساب' : 'Unable to create the account'));
+        } finally {
+            setAuthLoading(false);
+        }
     };
 
     if (!isAuthenticated) {
@@ -189,7 +249,7 @@ const Account = () => {
                                         placeholder={isArabic ? 'كلمة المرور' : 'Password'}
                                         className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-right text-sm font-bold text-gray-900 outline-none focus:border-green-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
                                     />
-                                    <button type="button" onClick={handleLogin} className="w-full rounded-xl bg-green-600 px-4 py-3 text-sm font-black text-white transition-colors hover:bg-green-700">
+                                    <button type="button" disabled={authLoading} onClick={handleLogin} className="w-full rounded-xl bg-green-600 px-4 py-3 text-sm font-black text-white transition-colors hover:bg-green-700 disabled:cursor-wait disabled:opacity-60">
                                         {isArabic ? 'تسجيل دخول' : 'Log in'}
                                     </button>
                                     <button type="button" onClick={() => showAuthMode('signup')} className="w-full pt-1 text-sm font-black text-blue-600 hover:text-blue-700 dark:text-blue-400">
@@ -215,7 +275,7 @@ const Account = () => {
                                         />
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <button type="button" onClick={handleSignup} className="flex-1 rounded-xl bg-green-600 px-4 py-3 text-sm font-black text-white transition-colors hover:bg-green-700">
+                                        <button type="button" disabled={authLoading} onClick={handleSignup} className="flex-1 rounded-xl bg-green-600 px-4 py-3 text-sm font-black text-white transition-colors hover:bg-green-700 disabled:cursor-wait disabled:opacity-60">
                                             {isArabic ? 'تأكيد' : 'Confirm'}
                                         </button>
                                         <button type="button" onClick={() => showAuthMode('login')} className="rounded-xl px-4 py-3 text-sm font-black text-red-500 hover:bg-red-50 dark:hover:bg-red-400/10">
