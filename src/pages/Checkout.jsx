@@ -386,6 +386,8 @@ const Checkout = () => {
         const amount = formatPrice(value).replace(currencyLabel, '').trim();
         return <span dir="ltr" className="inline-flex items-baseline gap-1"><span>{currencyLabel}</span><span>{amount}</span></span>;
     };
+    const whatsappPaymentTitle = String(paymentSettings.whatsapp_title || paymentSettings.whatsapp_label || t('checkout.whatsapp_default'))
+        .replace(/^[\s.،؛:]+|[\s.،؛:]+$/g, '') + (language === 'ar' ? '.' : '');
     const walletApplied = walletEnabled && walletSessionMatchesPhone && useWalletCredit && walletPinVerified ? Math.min(walletBalance, total) : 0;
     const amountDueAfterWallet = Math.max(0, total - walletApplied);
 
@@ -1228,7 +1230,7 @@ const Checkout = () => {
                                                                 <div className="flex flex-col items-end">
                                                                     <span className={`font-bold text-sm flex flex-row-reverse items-center gap-2 ${formData.paymentMethod === 'whatsapp' ? 'text-gray-900 dark:text-white' : 'text-gray-400'}`}>
                                                                         <img src={paymentSettings.whatsapp_icon || "https://cdn-icons-png.flaticon.com/512/733/733585.png"} alt="WhatsApp" className="w-5 h-5 rounded-md object-cover" />
-                                                                        {paymentSettings.whatsapp_title || paymentSettings.whatsapp_label || t('checkout.whatsapp_default')}
+                                                                        <span dir={language === 'ar' ? 'rtl' : 'ltr'}>{whatsappPaymentTitle}</span>
                                                                     </span>
                                                                     {formData.paymentMethod === 'whatsapp' && paymentSettings.whatsapp_number && (
                                                                         <span className="text-xs text-blue-500 font-bold mt-1 dir-ltr font-mono">{paymentSettings.whatsapp_number}</span>
