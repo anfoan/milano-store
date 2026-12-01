@@ -28,11 +28,16 @@ const saveCustomerAccountToCloud = async ({ phone, password, name }) => {
     const walletRef = doc(db, 'customer_wallets', walletId);
     const existingWallet = await getDoc(walletRef);
     if (existingWallet.exists()) throw new Error('PHONE_ALREADY_REGISTERED');
+    const walletSettingsSnapshot = await getDoc(doc(db, 'settings', 'wallet'));
+    const walletSettings = walletSettingsSnapshot.exists() ? walletSettingsSnapshot.data() : {};
+    const initialBalance = walletSettings.enabled === false
+        ? 0
+        : Math.max(0, Number(walletSettings.defaultReward || 0));
     await setDoc(walletRef, {
         walletId,
         phone,
         customerName: name || DEFAULT_PROFILE.name,
-        balance: 0,
+        balance: initialBalance,
         pinHash: await hashWalletPin(password),
         pinConfigured: true,
         deviceBound: true,
