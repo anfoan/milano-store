@@ -11,6 +11,7 @@ const SESSION_STORAGE_KEY = 'milano_customer_session';
 const DEFAULT_PROFILE = {
     name: 'عنفوان',
     phone: '',
+    walletId: '',
     avatar: '/account-avatar.webp'
 };
 
@@ -48,8 +49,8 @@ const verifyCustomerAccountFromCloud = async (phone, password) => {
     return credentialSnapshot.exists() && credentialSnapshot.data()?.password === password;
 };
 
-const syncCustomerProfileToCloud = async ({ previousPhone, phone, password, name }) => {
-    const walletId = getPhoneWalletId(previousPhone);
+const syncCustomerProfileToCloud = async ({ walletId: savedWalletId, previousPhone, phone, password, name }) => {
+    const walletId = savedWalletId || getPhoneWalletId(previousPhone);
     if (!walletId || !isValidWalletPin(password)) throw new Error('INVALID_ACCOUNT_DATA');
     const walletRef = doc(db, 'customer_wallets', walletId);
     const pinHash = await hashWalletPin(password);
@@ -63,19 +64,7 @@ const syncCustomerProfileToCloud = async ({ previousPhone, phone, password, name
             deviceBound: true,
             updatedAt: serverTimestamp()
         });
-    } else {
-        await setDoc(walletRef, {
-            walletId,
-            phone,
-            customerName: name || DEFAULT_PROFILE.name,
-            balance: 0,
-            pinHash,
-            pinConfigured: true,
-            deviceBound: true,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp()
-        });
-    }
+    } else throw new Error('ACCOUNT_RECORD_NOT_FOUND');
     await setDoc(doc(db, 'wallet_customer_credentials', walletId), {
         walletId,
         phone,
@@ -98,6 +87,7 @@ const loadProfile = () => {
                 ...DEFAULT_PROFILE,
                 name: saved.name || DEFAULT_PROFILE.name,
                 phone: saved.phone || '',
+                walletId: saved.walletId || '',
                 avatar: saved.avatar || DEFAULT_PROFILE.avatar
             }
             : DEFAULT_PROFILE;
@@ -143,7 +133,8 @@ const Account = () => {
         const nextProfile = {
             avatar: draft.avatar,
             name: draft.name.trim() || DEFAULT_PROFILE.name,
-            phone: draft.phone
+            phone: draft.phone,
+            walletId: profile.walletId || getPhoneWalletId(profile.phone)
         };
         if (!isValidPhone(nextProfile.phone)) return;
         if (!/^[0-9]{6}$/.test(String(draft.password || ''))) {
@@ -153,14 +144,16 @@ const Account = () => {
         setProfileSaving(true);
         setProfileError('');
         try {
-            await syncCustomerProfileToCloud({ previousPhone: profile.phone, phone: nextProfile.phone, password: draft.password, name: nextProfile.name });
+            await syncCustomerProfileToCloud({ walletId: profile.walletId, previousPhone: profile.phone, phone: nextProfile.phone, password: draft.password, name: nextProfile.name });
             localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: nextProfile.phone, password: draft.password }));
             setProfile(nextProfile);
             localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
             setIsEditing(false);
         } catch (error) {
             console.error('Customer profile sync failed:', error);
-            setProfileError(isArabic ? 'تعذر حفظ بيانات الحساب' : 'Unable to save account details');
+            setProfileError(error?.message === 'ACCOUNT_RECORD_NOT_FOUND'
+                ? (isArabic ? 'لم يتم العثور على سجل حساب العميل' : 'Customer account record was not found')
+                : (isArabic ? 'تعذر حفظ بيانات الحساب' : 'Unable to save account details'));
         } finally {
             setProfileSaving(false);
         }
@@ -267,7 +260,7 @@ const Account = () => {
         try {
             await saveCustomerAccountToCloud({ phone: authPhone, password: authPassword, name: authName.trim() || profile.name });
             localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: authPhone, password: authPassword }));
-            const nextProfile = { ...profile, name: authName.trim() || profile.name, phone: authPhone };
+            const nextProfile = { ...profile, name: authName.trim() || profile.name, phone: authPhone, walletId: getPhoneWalletId(authPhone) };
             setProfile(nextProfile);
             setDraft(nextProfile);
             localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
