@@ -379,6 +379,13 @@ const Checkout = () => {
         ? (language === 'ar' ? 'ريال سعودي' : 'SAR')
         : (language === 'ar' ? 'ريال يمني' : 'YER');
     const walletBalanceAmount = formatPrice(walletBalance).replace(walletCurrencyName, '').trim();
+    const renderSummaryPrice = (value) => {
+        const currencyLabel = activeCurrency === 'SAR'
+            ? (language === 'ar' ? 'ريال سعودي' : 'SAR')
+            : (language === 'ar' ? 'ريال يمني' : 'YER');
+        const amount = formatPrice(value).replace(currencyLabel, '').trim();
+        return <span dir="ltr" className="inline-flex items-baseline gap-1"><span>{currencyLabel}</span><span>{amount}</span></span>;
+    };
     const walletApplied = walletEnabled && walletSessionMatchesPhone && useWalletCredit && walletPinVerified ? Math.min(walletBalance, total) : 0;
     const amountDueAfterWallet = Math.max(0, total - walletApplied);
 
@@ -1108,11 +1115,11 @@ const Checkout = () => {
                         {/* Totals */}
                         <div className="space-y-4 mb-8">
                             <div dir="ltr" className="flex justify-between items-center text-sm font-bold">
-                                <span className="text-gray-900 dark:text-white">{formatPrice(cartTotal)}</span>
+                                <span className="text-gray-900 dark:text-white">{renderSummaryPrice(cartTotal)}</span>
                                 <span className="text-gray-500 dark:text-gray-400">{t('cart.subtotal')}</span>
                             </div>
                             <div dir="ltr" className="flex justify-between items-center text-sm font-bold">
-                                <span className="text-red-600 dark:text-red-400">- {formatPrice(discountAmount)}</span>
+                                <span className="text-red-600 dark:text-red-400" dir="ltr">- {renderSummaryPrice(discountAmount)}</span>
                                 <div className="flex items-center gap-2 font-bold">
                                     {cartTotal > 0 && discountAmount > 0 && (
                                         <span className="text-[10px] bg-emerald-100/80 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/50 font-black">
@@ -1124,12 +1131,12 @@ const Checkout = () => {
                             </div>
                             <div dir="ltr" className="flex justify-between items-center text-sm font-bold">
                                 <span className="text-gray-900 dark:text-white">
-                                    {deliveryCost === 0 ? t('checkout.free') : formatPrice(deliveryCost)}
+                                    {deliveryCost === 0 ? t('checkout.free') : renderSummaryPrice(deliveryCost)}
                                 </span>
                                 <span className="text-gray-500 dark:text-gray-400">{t('checkout.delivery_cost')}</span>
                             </div>
                             <div dir="ltr" className="flex justify-between items-center text-base font-black text-blue-500 pt-4 border-t border-gray-200 dark:border-white/10 mt-4">
-                                <span className="text-blue-500">{formatPrice(total)}</span>
+                                <span className="text-blue-500">{renderSummaryPrice(total)}</span>
                                 <span className="text-gray-900 dark:text-white">{language === 'ar' ? 'الإجمالي النهائي' : t('cart.total')}</span>
                             </div>
                             {walletEnabled && walletSessionMatchesPhone && <button type="button" onClick={requestWalletCredit} className={`mt-2 flex w-full items-center justify-between rounded-xl border p-3 text-right transition-all ${useWalletCredit ? 'border-emerald-400 bg-emerald-50 dark:border-emerald-400/50 dark:bg-emerald-400/10' : 'border-slate-200 bg-slate-50 hover:border-emerald-300 dark:border-white/10 dark:bg-white/5 dark:hover:border-emerald-400/40'}`}>
@@ -1202,10 +1209,10 @@ const Checkout = () => {
                                                         {/* Cash on Delivery */}
                                                         {showCOD && (
                                                             <div
-                                                                className="order-2 flex flex-row-reverse items-center justify-end gap-3 cursor-pointer group"
+                                                                className="order-2 flex items-center justify-end gap-3 cursor-pointer group"
                                                                 onClick={() => setFormData(prev => ({ ...prev, paymentMethod: 'cod' }))}
                                                             >
-                                                                <span className={`font-bold text-sm flex items-center gap-2 ${formData.paymentMethod === 'cod' ? 'text-gray-900 dark:text-white' : 'text-gray-400'}`}>{paymentSettings.cod_icon && <img src={paymentSettings.cod_icon} alt="" className="h-5 w-5 rounded-md object-cover" />}{paymentSettings.cod_title || t('checkout.payment_cod')}</span>
+                                                                <span className={`font-bold text-sm flex flex-row-reverse items-center gap-2 ${formData.paymentMethod === 'cod' ? 'text-gray-900 dark:text-white' : 'text-gray-400'}`}>{paymentSettings.cod_icon && <img src={paymentSettings.cod_icon} alt="" className="h-5 w-5 rounded-md object-cover" />}{paymentSettings.cod_title || t('checkout.payment_cod')}</span>
                                                                 <div className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${formData.paymentMethod === 'cod' ? 'border-[#3b82f6]' : 'border-gray-400 dark:border-gray-600'}`}>
                                                                     {formData.paymentMethod === 'cod' && <div className="w-2.5 h-2.5 bg-[#3b82f6] rounded-full shadow-lg shadow-blue-500/50"></div>}
                                                                 </div>
@@ -1215,11 +1222,11 @@ const Checkout = () => {
                                                         {/* WhatsApp Payment */}
                                                         {showWhatsApp && (
                                                             <div
-                                                                className="order-3 flex flex-row-reverse items-center justify-end gap-3 cursor-pointer group"
+                                                                className="order-3 flex items-center justify-end gap-3 cursor-pointer group"
                                                                 onClick={() => setFormData(prev => ({ ...prev, paymentMethod: 'whatsapp' }))}
                                                             >
                                                                 <div className="flex flex-col items-end">
-                                                                    <span className={`font-bold text-sm flex items-center gap-2 ${formData.paymentMethod === 'whatsapp' ? 'text-gray-900 dark:text-white' : 'text-gray-400'}`}>
+                                                                    <span className={`font-bold text-sm flex flex-row-reverse items-center gap-2 ${formData.paymentMethod === 'whatsapp' ? 'text-gray-900 dark:text-white' : 'text-gray-400'}`}>
                                                                         <img src={paymentSettings.whatsapp_icon || "https://cdn-icons-png.flaticon.com/512/733/733585.png"} alt="WhatsApp" className="w-5 h-5 rounded-md object-cover" />
                                                                         {paymentSettings.whatsapp_title || paymentSettings.whatsapp_label || t('checkout.whatsapp_default')}
                                                                     </span>
@@ -1235,8 +1242,8 @@ const Checkout = () => {
 
                                                         {/* Custom Payment Methods */}
                                                         {customMethods.map(method => (
-                                                            <div key={method.id} className="order-1 flex flex-row-reverse items-center justify-end gap-3 cursor-pointer group" onClick={() => setFormData(prev => ({ ...prev, paymentMethod: method.id }))}>
-                                                                <span className={`font-bold text-sm flex items-center gap-2 ${formData.paymentMethod === method.id ? 'text-gray-900 dark:text-white' : 'text-gray-400'}`}>
+                                                            <div key={method.id} className="order-1 flex items-center justify-end gap-3 cursor-pointer group" onClick={() => setFormData(prev => ({ ...prev, paymentMethod: method.id }))}>
+                                                                <span className={`font-bold text-sm flex flex-row-reverse items-center gap-2 ${formData.paymentMethod === method.id ? 'text-gray-900 dark:text-white' : 'text-gray-400'}`}>
                                                                     {method.iconUrl && <img src={method.iconUrl} alt="" className="h-5 w-5 rounded-md object-cover" />}
                                                                     {method.title}
                                                                 </span>
