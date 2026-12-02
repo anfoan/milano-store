@@ -229,7 +229,7 @@ const PageMetadataHandler = () => {
             const manifest = {
                 name: isAdmin ? 'إعدادات ميلانو' : (generalSettings?.storeName || 'متجر ميلانو'),
                 short_name: isAdmin ? 'إعدادات ميلانو' : (generalSettings?.storeName || 'متجر ميلانو'),
-                start_url: window.location.pathname,
+                start_url: isAdmin ? '/milano-secure-gate-99' : '/',
                 scope: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#ffffff',
                 icons: [
                     { src: currentInstallIcon, sizes: '192x192', type: 'image/png', purpose: 'any' },
