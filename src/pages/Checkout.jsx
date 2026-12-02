@@ -1122,7 +1122,7 @@ const Checkout = () => {
                                 <span className="text-gray-500 dark:text-gray-400">{t('cart.subtotal')}</span>
                             </div>
                             <div dir="ltr" className="flex justify-between items-center text-sm font-bold">
-                                <span className="text-red-600 dark:text-red-400" dir="ltr">- {renderSummaryPrice(discountAmount)}</span>
+                                <span className="text-red-600 dark:text-red-400" dir="ltr">{renderSummaryPrice(discountAmount)} -</span>
                                 <div className="flex items-center gap-2 font-bold">
                                     {cartTotal > 0 && discountAmount > 0 && (
                                         <span className="text-[10px] bg-emerald-100/80 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/50 font-black">
