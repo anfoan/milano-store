@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { doc, getDoc, setDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
-import { CheckCircle2, Eye, EyeOff, Pencil, Upload, X, XCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { doc, getDoc, onSnapshot, setDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { CheckCircle2, Eye, EyeOff, Gift, Pencil, ShieldCheck, Upload, Wallet, X, XCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useCurrency } from '../context/CurrencyContext';
 import { db } from '../lib/firebase';
 import { clearCustomerPhoneWalletId, getPhoneWalletId, hashWalletPin, isValidWalletPin, setCustomerPhoneWalletId } from '../lib/wallet';
 
@@ -111,6 +112,7 @@ const loadProfile = () => {
 
 const Account = () => {
     const { language } = useLanguage();
+    const { activeCurrency, convertPrice } = useCurrency();
     const isArabic = language === 'ar';
     const [profile, setProfile] = useState(loadProfile);
     const [draft, setDraft] = useState(loadProfile);
@@ -127,6 +129,23 @@ const Account = () => {
     const [profileSaving, setProfileSaving] = useState(false);
     const [showProfilePassword, setShowProfilePassword] = useState(false);
     const [showAuthPassword, setShowAuthPassword] = useState(false);
+    const [wallet, setWallet] = useState(null);
+    const [walletSettings, setWalletSettings] = useState({ defaultReward: 500, enabled: true });
+    const [walletExpanded, setWalletExpanded] = useState(false);
+
+    useEffect(() => {
+        if (!isAuthenticated || !profile.walletId) {
+            setWallet(null);
+            return undefined;
+        }
+        const stopWallet = onSnapshot(doc(db, 'customer_wallets', profile.walletId), snapshot => {
+            setWallet(snapshot.exists() ? snapshot.data() : null);
+        }, error => console.error('Account wallet listener:', error));
+        const stopSettings = onSnapshot(doc(db, 'settings', 'wallet'), snapshot => {
+            if (snapshot.exists()) setWalletSettings(previous => ({ ...previous, ...snapshot.data() }));
+        }, error => console.error('Account wallet settings listener:', error));
+        return () => { stopWallet(); stopSettings(); };
+    }, [isAuthenticated, profile.walletId]);
 
     const openEditor = () => {
         let savedPassword = '';
@@ -423,6 +442,43 @@ const Account = () => {
                         <Pencil size={22} strokeWidth={2.5} />
                     </button>
                 </div>
+
+                <section className="mt-4 overflow-hidden rounded-[22px] border border-emerald-200 bg-white shadow-sm dark:border-emerald-400/25 dark:bg-[#1c1c1e]">
+                    <button type="button" onClick={() => setWalletExpanded(value => !value)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-right transition hover:bg-emerald-50/60 dark:hover:bg-emerald-400/5" aria-expanded={walletExpanded}>
+                        <div className="flex min-w-0 items-center gap-3">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-300"><Wallet size={20} strokeWidth={2.4} /></span>
+                            <span className="min-w-0">
+                                <span className="block text-sm font-black text-gray-900 dark:text-white">{isArabic ? 'محفظتي' : 'My wallet'}</span>
+                                <span className="block text-[10px] font-bold text-gray-400">{isArabic ? 'اضغط لعرض بيانات المحفظة' : 'Tap to view wallet details'}</span>
+                            </span>
+                        </div>
+                        <span dir="ltr" className="shrink-0 text-sm font-black tabular-nums text-emerald-600 dark:text-emerald-300">$ {Math.round(convertPrice(Number(wallet?.balance || 0), activeCurrency)).toLocaleString('en-US')}</span>
+                    </button>
+                    {walletExpanded && (
+                        <div className="border-t border-emerald-100 px-4 pb-4 pt-3 dark:border-emerald-400/15">
+                            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-center dark:border-emerald-400/25 dark:bg-emerald-400/10">
+                                <p className="text-[10px] font-black text-emerald-800 dark:text-emerald-200">{isArabic ? 'رصيد المحفظة الحالي' : 'Current wallet balance'}</p>
+                                <p dir="ltr" className="mt-1 font-mono text-3xl font-black text-emerald-600 dark:text-emerald-300">{Math.round(convertPrice(Number(wallet?.balance || 0), activeCurrency)).toLocaleString('en-US')}</p>
+                                <p className="mt-1 text-[10px] font-black text-emerald-700/75 dark:text-emerald-200/75">{activeCurrency === 'SAR' ? (isArabic ? 'ريال سعودي' : 'SAR') : (isArabic ? 'ريال يمني' : 'YER')}</p>
+                            </div>
+                            <div className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-200 p-3 dark:border-emerald-400/25">
+                                <ShieldCheck size={18} className="mt-0.5 shrink-0 text-emerald-500" />
+                                <div>
+                                    <p className="text-xs font-black text-gray-900 dark:text-white">{isArabic ? 'محفظتك مؤمنة' : 'Your wallet is secured'}</p>
+                                    <p className="mt-0.5 text-[10px] font-bold text-gray-400">{isArabic ? `رقم الهاتف ${profile.phone} مرتبط ومحمي بكلمة المرور.` : `Phone number ${profile.phone} is linked and protected by your password.`}</p>
+                                </div>
+                            </div>
+                            <div className="mt-3 flex items-start gap-2 rounded-xl border border-gray-200 p-3 dark:border-white/10">
+                                <Gift size={17} className="mt-0.5 shrink-0 text-emerald-500" />
+                                <div>
+                                    <p className="text-xs font-black text-gray-900 dark:text-white">{isArabic ? 'مكافآت المحفظة' : 'Wallet rewards'}</p>
+                                    <p className="mt-0.5 text-[10px] font-bold leading-5 text-gray-500 dark:text-gray-300">{isArabic ? 'تُضاف مكافأة المتجر تلقائياً عند اكتمال الطلب وتسليمه بنجاح.' : 'Store rewards are added automatically when an order is completed and delivered.'}</p>
+                                    <p className="text-[10px] font-bold text-gray-400">{isArabic ? `قيمة المكافأة الحالية: ${Math.max(0, Number(walletSettings.defaultReward || 0)).toLocaleString('en-US')} ريال يمني / ${Math.round(Math.max(0, Number(walletSettings.defaultReward || 0)) / 140).toLocaleString('en-US')} ريال سعودي` : `Current reward: ${Math.max(0, Number(walletSettings.defaultReward || 0)).toLocaleString('en-US')} YER / ${Math.round(Math.max(0, Number(walletSettings.defaultReward || 0)) / 140).toLocaleString('en-US')} SAR`}</p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </section>
 
                 {isEditing && (
                     <div className="mt-4 rounded-[22px] border border-blue-100 bg-white p-4 shadow-sm dark:border-blue-400/20 dark:bg-[#1c1c1e] sm:p-5">

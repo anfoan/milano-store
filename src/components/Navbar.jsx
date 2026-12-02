@@ -290,15 +290,14 @@ const Navbar = ({ onCategoryDrawerChange }) => {
                         {/* Left Section: Search & Theme & Categories (Reordered: Search Right, Theme Middle, Categories Left) */}
                         <div className="flex items-center gap-1.5 md:gap-2">
                             {/* Customer Wallet */}
-                            {walletEnabled && <Link
-                                to="/wallet"
+                            {walletEnabled && <div
                                 style={{ position: 'relative', left: '-30px' }}
                                 className="flex h-9 items-center gap-1.5 rounded-xl border border-emerald-300/80 bg-emerald-100/75 px-2.5 text-emerald-700 shadow-sm transition-all hover:bg-emerald-200 active:scale-95 dark:border-emerald-400/40 dark:bg-emerald-400/15 dark:text-emerald-200 dark:hover:bg-emerald-400/20 md:h-10"
                                 aria-label="محفظة المتجر"
                             >
                                 <Wallet className="h-4 w-4 shrink-0" strokeWidth={2.4}/>
                                 <span dir="ltr" className="font-sans text-[11px] font-black tabular-nums md:text-xs">$ {Math.round(convertPrice(walletBalance, walletDisplayCurrency)).toLocaleString('en-US')}</span>
-                            </Link>}
+                            </div>}
                             {/* Search (Restored Frame + Centered) */}
                             <div style={{ position: 'relative', left: '-30px' }} className="flex flex-col items-center gap-1 translate-y-[5px]">
                                 <button
