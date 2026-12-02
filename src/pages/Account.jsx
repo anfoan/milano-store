@@ -53,7 +53,8 @@ const verifyCustomerAccountFromCloud = async (phone, password) => {
     if (!walletId) return false;
     const walletSnapshot = await getDoc(doc(db, 'customer_wallets', walletId));
     if (!walletSnapshot.exists()) return false;
-    return walletSnapshot.data()?.pinHash === await hashWalletPin(password);
+    if (walletSnapshot.data()?.pinHash !== await hashWalletPin(password)) return false;
+    return { ...walletSnapshot.data(), walletId };
 };
 
 const syncCustomerProfileToCloud = async ({ walletId: savedWalletId, previousPhone, phone, password, name }) => {
@@ -230,14 +231,23 @@ const Account = () => {
         }
         setAuthLoading(true);
         try {
-            let cloudAccountValid = false;
+            let cloudAccount = false;
             try {
-                cloudAccountValid = await verifyCustomerAccountFromCloud(authPhone, authPassword);
+                cloudAccount = await verifyCustomerAccountFromCloud(authPhone, authPassword);
             } catch {
                 // Keep existing local sessions usable while Firebase reconnects.
             }
-            if (cloudAccountValid) {
+            if (cloudAccount) {
+                const nextProfile = {
+                    ...profile,
+                    name: cloudAccount.customerName || profile.name || DEFAULT_PROFILE.name,
+                    phone: cloudAccount.phone || authPhone,
+                    walletId: cloudAccount.walletId || getPhoneWalletId(authPhone)
+                };
                 getCustomerStorage().setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: authPhone, password: authPassword }));
+                getCustomerStorage().setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+                setProfile(nextProfile);
+                setDraft(nextProfile);
                 setCustomerPhoneWalletId(authPhone);
                 getCustomerStorage().setItem(SESSION_STORAGE_KEY, 'logged_in');
                 setIsAuthenticated(true);
