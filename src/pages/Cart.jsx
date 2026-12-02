@@ -315,13 +315,10 @@ const Cart = () => {
 
                     <div className="space-y-4 mb-4">
                         <div className="flex justify-between items-center text-sm font-bold">
-                            <span className="text-gray-900 dark:text-white">{formatPrice(displaySubtotal)}</span>
                             <span className="text-gray-500 dark:text-gray-400">{t('cart.subtotal')}</span>
+                            <span className="text-gray-900 dark:text-white">{formatPrice(displaySubtotal)}</span>
                         </div>
                         <div className="flex justify-between items-center text-sm font-bold">
-                            <span className="text-red-500 dark:text-red-400">
-                                - {formatPrice(totalDiscount)}
-                            </span>
                             <div className="flex items-center gap-2">
                                 {displaySubtotal > 0 && totalDiscount > 0 && (
                                     <span className="text-[10px] bg-emerald-100/80 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/50 font-black">
@@ -330,10 +327,13 @@ const Cart = () => {
                                 )}
                                 <span className="text-red-500 dark:text-red-400">{language === 'ar' ? 'خصم إضافي' : 'Additional discount'}</span>
                             </div>
+                            <span className="text-red-500 dark:text-red-400">
+                                - {formatPrice(totalDiscount)}
+                            </span>
                         </div>
                         <div className="flex justify-between items-center text-base font-black border-t border-gray-100 dark:border-white/10 pt-4 mt-4">
+                            <span className="text-gray-500 dark:text-gray-400">{language === 'ar' ? 'الإجمالي النهائي' : t('cart.total')}</span>
                             <span className="text-gray-900 dark:text-white">{formatPrice(finalTotal)}</span>
-                            <span className="text-gray-500 dark:text-gray-400">{t('cart.total')}</span>
                         </div>
                     </div>
 
