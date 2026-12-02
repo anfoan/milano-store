@@ -48,6 +48,7 @@ const Cart = () => {
     const [appliedCoupon, setAppliedCoupon] = useState(null);
     const [couponError, setCouponError] = useState('');
     const [couponSuccess, setCouponSuccess] = useState('');
+    const [accountRequiredError, setAccountRequiredError] = useState('');
 
     useEffect(() => {
         let storedCart = [];
@@ -373,6 +374,14 @@ const Cart = () => {
 
                     <button
                         onClick={() => {
+                            if (getCustomerStorage().getItem('milano_customer_session') !== 'logged_in') {
+                                setAccountRequiredError(language === 'ar'
+                                    ? 'سجل الدخول إلى حسابك لإتمام عملية الشراء'
+                                    : 'Log in to your account to complete the purchase');
+                                return;
+                            }
+                            setAccountRequiredError('');
+
                             // Check Min/Max Order Amount before navigation
                             if (cartSettings?.enableMinAmount && cartSettings?.minOrderAmount) {
                                 if (finalTotal < cartSettings.minOrderAmount) {
@@ -394,6 +403,11 @@ const Cart = () => {
                     >
                         {t('cart.confirm_order')}
                     </button>
+                    {accountRequiredError && (
+                        <p role="alert" className="mt-3 text-center text-sm font-black text-red-600 dark:text-red-400">
+                            {accountRequiredError}
+                        </p>
+                    )}
 
                 </div>
 
