@@ -320,12 +320,12 @@ const Cart = () => {
                         </div>
                         <div className="flex justify-between items-center text-sm font-bold">
                             <div className="flex items-center gap-2">
+                                <span className="text-red-500 dark:text-red-400">{language === 'ar' ? 'خصم إضافي' : 'Additional discount'}</span>
                                 {displaySubtotal > 0 && totalDiscount > 0 && (
                                     <span className="text-[10px] bg-emerald-100/80 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/50 font-black">
                                         {Math.round((totalDiscount / displaySubtotal) * 100)}%
                                     </span>
                                 )}
-                                <span className="text-red-500 dark:text-red-400">{language === 'ar' ? 'خصم إضافي' : 'Additional discount'}</span>
                             </div>
                             <span className="text-red-500 dark:text-red-400">
                                 - {formatPrice(totalDiscount)}
