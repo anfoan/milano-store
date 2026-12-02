@@ -12,6 +12,7 @@ import InvoiceTemplate from '../components/InvoiceTemplate';
 import { getCustomerWalletId } from '../lib/wallet';
 import { createWhatsAppInvoiceBlob } from '../lib/whatsappInvoiceCapture';
 
+import { getCustomerStorage } from '../lib/customerStorage';
 const OrderTracking = () => {
     const { orderId } = useParams();
     const navigate = useNavigate();
@@ -61,7 +62,7 @@ const OrderTracking = () => {
                 const lookupValues = [...new Set([...uniqueIds, ...(numericId !== null ? [numericId] : [])])];
 
                 try {
-                    const deviceOrders = JSON.parse(localStorage.getItem('myOrders') || '[]');
+                    const deviceOrders = JSON.parse(getCustomerStorage().getItem('myOrders') || '[]');
                     localOrder = Array.isArray(deviceOrders)
                         ? deviceOrders.find(item => {
                             const itemId = String(item.orderId || item.id || '')

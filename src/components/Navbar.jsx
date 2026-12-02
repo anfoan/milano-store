@@ -15,6 +15,7 @@ import { getLocalizedCurrency } from '../lib/currencyUtils';
 import { getCustomerWalletId } from '../lib/wallet';
 import { safeLocalGet, safeJsonParse } from '../lib/safeStorage';
 
+import { getCustomerStorage } from '../lib/customerStorage';
 const isNewArrivalsCategory = (category) => {
     const name = typeof category === 'string' ? category : category?.name;
     return String(name || '').trim() === 'كل ماهو جديد';
@@ -157,7 +158,7 @@ const Navbar = ({ onCategoryDrawerChange }) => {
     // Listen for cart updates
     const updateCartCount = () => {
         try {
-            const stored = safeLocalGet('cart');
+            const stored = getCustomerStorage().getItem('cart');
             const cart = safeJsonParse(stored, []);
             if (!Array.isArray(cart)) throw new Error("Invalid cart format");
 
@@ -166,7 +167,7 @@ const Navbar = ({ onCategoryDrawerChange }) => {
             setCartItems(cart);
         } catch (error) {
             console.error("Cart data corrupted, resetting:", error);
-            localStorage.removeItem('cart');
+            getCustomerStorage().removeItem('cart');
             setCartCount(0);
             setCartItems([]);
         }

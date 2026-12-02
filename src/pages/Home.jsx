@@ -11,6 +11,7 @@ import { getLocalizedCurrency } from '../lib/currencyUtils';
 import DraggableScrollContainer from '../components/DraggableScrollContainer';
 import { preloadProductImage } from '../lib/imageUtils';
 import { getCustomerWalletId } from '../lib/wallet';
+import { getCustomerStorage } from '../lib/customerStorage';
 
 
 const normalizeCategoryName = (value = '') => value
@@ -326,7 +327,7 @@ const Home = ({ isActive = true }) => {
         setTrackingError('');
         setTrackingChecking(true);
         try {
-            const localOrders = safeJsonParse(safeLocalGet('myOrders'), []);
+            const localOrders = safeJsonParse(getCustomerStorage().getItem('myOrders'), []);
             const localMatch = Array.isArray(localOrders) && localOrders.some(item => {
                 const itemId = String(item?.orderId || item?.id || '')
                     .replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit))

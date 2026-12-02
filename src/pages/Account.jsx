@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { db } from '../lib/firebase';
 import { clearCustomerPhoneWalletId, getPhoneWalletId, hashWalletPin, isValidWalletPin, setCustomerPhoneWalletId } from '../lib/wallet';
 
+import { getCustomerStorage } from '../lib/customerStorage';
 const PROFILE_STORAGE_KEY = 'milano_customer_profile';
 const AUTH_STORAGE_KEY = 'milano_customer_auth';
 const SESSION_STORAGE_KEY = 'milano_customer_session';
@@ -86,13 +87,13 @@ const syncCustomerProfileToCloud = async ({ walletId: savedWalletId, previousPho
 
 const loadSession = () => {
     if (typeof window === 'undefined') return true;
-    return localStorage.getItem(SESSION_STORAGE_KEY) !== 'logged_out';
+    return getCustomerStorage().getItem(SESSION_STORAGE_KEY) !== 'logged_out';
 };
 
 const loadProfile = () => {
     if (typeof window === 'undefined') return DEFAULT_PROFILE;
     try {
-        const saved = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || 'null');
+        const saved = JSON.parse(getCustomerStorage().getItem(PROFILE_STORAGE_KEY) || 'null');
         return saved && typeof saved === 'object'
             ? {
                 ...DEFAULT_PROFILE,
@@ -128,7 +129,7 @@ const Account = () => {
 
     const openEditor = () => {
         let savedPassword = '';
-        try { savedPassword = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null')?.password || ''; } catch { savedPassword = ''; }
+        try { savedPassword = JSON.parse(getCustomerStorage().getItem(AUTH_STORAGE_KEY) || 'null')?.password || ''; } catch { savedPassword = ''; }
         setDraft({ ...profile, password: savedPassword });
         setProfileError('');
         setShowProfilePassword(false);
@@ -157,9 +158,9 @@ const Account = () => {
         setProfileError('');
         try {
             await syncCustomerProfileToCloud({ walletId: profile.walletId, previousPhone: profile.phone, phone: nextProfile.phone, password: draft.password, name: nextProfile.name });
-            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: nextProfile.phone, password: draft.password }));
+            getCustomerStorage().setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: nextProfile.phone, password: draft.password }));
             setProfile(nextProfile);
-            localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+            getCustomerStorage().setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
             setIsEditing(false);
         } catch (error) {
             console.error('Customer profile sync failed:', error);
@@ -215,7 +216,7 @@ const Account = () => {
     };
 
     const handleLogout = () => {
-        localStorage.setItem(SESSION_STORAGE_KEY, 'logged_out');
+        getCustomerStorage().setItem(SESSION_STORAGE_KEY, 'logged_out');
         clearCustomerPhoneWalletId();
         setIsEditing(false);
         setIsAuthenticated(false);
@@ -236,19 +237,19 @@ const Account = () => {
                 // Keep existing local sessions usable while Firebase reconnects.
             }
             if (cloudAccountValid) {
-                localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: authPhone, password: authPassword }));
+                getCustomerStorage().setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: authPhone, password: authPassword }));
                 setCustomerPhoneWalletId(authPhone);
-                localStorage.setItem(SESSION_STORAGE_KEY, 'logged_in');
+                getCustomerStorage().setItem(SESSION_STORAGE_KEY, 'logged_in');
                 setIsAuthenticated(true);
                 setAuthError('');
                 return;
             }
-            const savedAuth = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
+            const savedAuth = JSON.parse(getCustomerStorage().getItem(AUTH_STORAGE_KEY) || 'null');
             if (!savedAuth || savedAuth.phone !== authPhone || savedAuth.password !== authPassword) {
                 setAuthError(isArabic ? 'رقم الهاتف أو كلمة المرور غير صحيحة' : 'Incorrect phone number or password');
                 return;
             }
-            localStorage.setItem(SESSION_STORAGE_KEY, 'logged_in');
+            getCustomerStorage().setItem(SESSION_STORAGE_KEY, 'logged_in');
             setIsAuthenticated(true);
             setAuthError('');
         } catch {
@@ -274,13 +275,13 @@ const Account = () => {
         setAuthLoading(true);
         try {
             await saveCustomerAccountToCloud({ phone: authPhone, password: authPassword, name: authName.trim() || profile.name });
-            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: authPhone, password: authPassword }));
+            getCustomerStorage().setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: authPhone, password: authPassword }));
             const nextProfile = { ...profile, name: authName.trim() || profile.name, phone: authPhone, walletId: getPhoneWalletId(authPhone) };
             setProfile(nextProfile);
             setDraft(nextProfile);
-            localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+            getCustomerStorage().setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
             setCustomerPhoneWalletId(authPhone);
-            localStorage.setItem(SESSION_STORAGE_KEY, 'logged_in');
+            getCustomerStorage().setItem(SESSION_STORAGE_KEY, 'logged_in');
             setIsAuthenticated(true);
             setAuthError('');
         } catch (error) {

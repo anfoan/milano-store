@@ -16,6 +16,7 @@ import { getNextInvoiceNumber } from '../lib/invoiceNumber';
 import { isValidYemenPhone, sanitizeYemenPhoneInput } from '../lib/phoneValidation';
 import { notifyAdminOfNewOrder } from '../lib/pushOrderEvent';
 
+import { getCustomerStorage } from '../lib/customerStorage';
 const Checkout = () => {
     const { t, direction, language } = useLanguage();
     const { generalSettings, interfaceSettings } = useSettings();
@@ -63,7 +64,7 @@ const Checkout = () => {
     const [loading, setLoading] = useState(true);
     const deviceWalletId = getCustomerWalletId();
     const [walletSessionId, setWalletSessionId] = useState(() => (
-        typeof window !== 'undefined' ? localStorage.getItem('milano_customer_wallet_phone_id') || '' : ''
+        typeof window !== 'undefined' ? getCustomerStorage().getItem('milano_customer_wallet_phone_id') || '' : ''
     ));
     const [customerWallet, setCustomerWallet] = useState(null);
     const [walletSettings, setWalletSettings] = useState({ enabled: true });
@@ -116,7 +117,7 @@ const Checkout = () => {
         return () => unsubscribe();
     }, []);
     useEffect(() => {
-        const refreshWalletSession = () => setWalletSessionId(localStorage.getItem('milano_customer_wallet_phone_id') || '');
+        const refreshWalletSession = () => setWalletSessionId(getCustomerStorage().getItem('milano_customer_wallet_phone_id') || '');
         window.addEventListener('milano-wallet-session-changed', refreshWalletSession);
         return () => window.removeEventListener('milano-wallet-session-changed', refreshWalletSession);
     }, []);
@@ -226,7 +227,7 @@ const Checkout = () => {
     useEffect(() => {
         let cart = [];
         try {
-            const stored = localStorage.getItem('cart');
+            const stored = getCustomerStorage().getItem('cart');
             cart = stored ? JSON.parse(stored) : [];
             if (!Array.isArray(cart)) cart = [];
         } catch (e) {
@@ -244,7 +245,7 @@ const Checkout = () => {
         setCartTotal(originalSubtotal); // We use originalSubtotal as the display subtotal
 
         // Load coupon
-        const storedCoupon = JSON.parse(localStorage.getItem('cart_coupon') || 'null');
+        const storedCoupon = JSON.parse(getCustomerStorage().getItem('cart_coupon') || 'null');
         if (storedCoupon) {
             setAppliedCoupon(storedCoupon);
         }
@@ -282,7 +283,7 @@ const Checkout = () => {
                 setCartItems(newCart);
                 const newOriginalSubtotal = newCart.reduce((acc, item) => acc + ((item.originalPrice || item.price) * (item.quantity || 1)), 0);
                 setCartTotal(newOriginalSubtotal);
-                localStorage.setItem('cart', JSON.stringify(newCart));
+                getCustomerStorage().setItem('cart', JSON.stringify(newCart));
             }
         };
 
@@ -461,7 +462,7 @@ const Checkout = () => {
 
             // 0.5 Daily Order Limit Verification
             const today = new Date().toISOString().split('T')[0];
-            const storedDaily = JSON.parse(localStorage.getItem('daily_orders') || '{}');
+            const storedDaily = JSON.parse(getCustomerStorage().getItem('daily_orders') || '{}');
             // Reset count if new day
             if (storedDaily.date !== today) {
                 storedDaily.date = today;
@@ -522,9 +523,9 @@ const Checkout = () => {
         } catch (invoiceError) {
             console.warn('Invoice counter unavailable during storefront checkout; using local fallback.', invoiceError);
             const counterKey = 'milano_checkout_invoice_sequence';
-            const storedCounter = Number(localStorage.getItem(counterKey) || 119100);
+            const storedCounter = Number(getCustomerStorage().getItem(counterKey) || 119100);
             const nextCounter = Math.max(119100, Number.isFinite(storedCounter) ? storedCounter : 119100) + 1;
-            localStorage.setItem(counterKey, String(nextCounter));
+            getCustomerStorage().setItem(counterKey, String(nextCounter));
             newOrderId = String(nextCounter).padStart(6, '0');
         }
         // Never block order completion on an optional third-party IP lookup.
@@ -613,7 +614,7 @@ const Checkout = () => {
 
                     if (!currentCoupon.isUnlimited && currentCoupon.usedCount >= currentCoupon.maxUses) {
                         alert("عذراً، لقد انتهت صلاحية هذا الكوبون للتو!");
-                        localStorage.removeItem('cart_coupon');
+                        getCustomerStorage().removeItem('cart_coupon');
                         setAppliedCoupon(null);
                         setLoading(false);
                         return;
@@ -625,7 +626,7 @@ const Checkout = () => {
                         expiry.setHours(23, 59, 59, 999);
                         if (today > expiry) {
                             alert("عذراً، لقد انتهى تاريخ صلاحية هذا الكوبون!");
-                            localStorage.removeItem('cart_coupon');
+                            getCustomerStorage().removeItem('cart_coupon');
                             setAppliedCoupon(null);
                             setLoading(false);
                             return;
@@ -639,14 +640,14 @@ const Checkout = () => {
 
                     if (currentCoupon.minOrderAmount && currentSubTotal < currentCoupon.minOrderAmount) {
                         alert(`عذراً، هذا الكوبون يتطلب مشتريات (قبل الخصم) بحد أدنى ${formatPrice(currentCoupon.minOrderAmount)}!`);
-                        localStorage.removeItem('cart_coupon');
+                        getCustomerStorage().removeItem('cart_coupon');
                         setAppliedCoupon(null);
                         setLoading(false);
                         return;
                     }
                 } else {
                     alert("عذراً، هذا الكوبون لم يعد متاحاً.");
-                    localStorage.removeItem('cart_coupon');
+                    getCustomerStorage().removeItem('cart_coupon');
                     setAppliedCoupon(null);
                     setLoading(false);
                     return;
@@ -761,7 +762,7 @@ const Checkout = () => {
 
 
             // 2. Save to LocalStorage
-            const existingOrders = JSON.parse(localStorage.getItem('myOrders') || '[]');
+            const existingOrders = JSON.parse(getCustomerStorage().getItem('myOrders') || '[]');
             const orderForStorage = {
                 ...orderData,
                 sourceOrderId: orderRef.id,
@@ -770,24 +771,24 @@ const Checkout = () => {
                 timestamp: Date.now()
             };
             existingOrders.unshift(orderForStorage);
-            localStorage.setItem('myOrders', JSON.stringify(existingOrders));
+            getCustomerStorage().setItem('myOrders', JSON.stringify(existingOrders));
             // Keep the phone-linked history addressable from the tracking page on
             // the same device. The order history itself remains in Firestore.
             if (phoneWalletId) {
-                localStorage.setItem('milano_customer_wallet_phone_id', phoneWalletId);
+                getCustomerStorage().setItem('milano_customer_wallet_phone_id', phoneWalletId);
             }
 
             // Update Daily Order Count
-            const currentDaily = JSON.parse(localStorage.getItem('daily_orders') || '{}');
+            const currentDaily = JSON.parse(getCustomerStorage().getItem('daily_orders') || '{}');
             if (currentDaily.date !== today) {
-                localStorage.setItem('daily_orders', JSON.stringify({ date: today, count: 1 }));
+                getCustomerStorage().setItem('daily_orders', JSON.stringify({ date: today, count: 1 }));
             } else {
-                localStorage.setItem('daily_orders', JSON.stringify({ date: today, count: (currentDaily.count || 0) + 1 }));
+                getCustomerStorage().setItem('daily_orders', JSON.stringify({ date: today, count: (currentDaily.count || 0) + 1 }));
             }
 
             // 3. Clear cart & coupon
-            localStorage.removeItem('cart');
-            localStorage.removeItem('cart_coupon');
+            getCustomerStorage().removeItem('cart');
+            getCustomerStorage().removeItem('cart_coupon');
             window.dispatchEvent(new CustomEvent('cart-updated'));
 
             // 4. Navigate (DIRECTLY to Tracking Page as per user request to be the "permalink")
@@ -798,7 +799,7 @@ const Checkout = () => {
             console.error("Error placing order:", error);
             if (error.message === "COUPON_LIMIT_REACHED") {
                 alert(language === 'ar' ? "عذراً، انتهت كمية استخدام هذا الكوبون." : "Sorry, this coupon has reached its usage limit.");
-                localStorage.removeItem('cart_coupon');
+                getCustomerStorage().removeItem('cart_coupon');
                 setLoading(false);
                 return;
             }
@@ -832,14 +833,14 @@ const Checkout = () => {
                         if (customerHistoryRef && history) transaction.set(customerHistoryRef, history);
                     });
                     void notifyAdminOfNewOrder({ ...orderData, id: orderRef.id }, 'storefront');
-                    const existingOrders = JSON.parse(localStorage.getItem('myOrders') || '[]');
+                    const existingOrders = JSON.parse(getCustomerStorage().getItem('myOrders') || '[]');
                     existingOrders.unshift({ ...orderData, sourceOrderId: orderRef.id, historyVersion: 1, inventorySyncPending: true, walletDebitPending: walletApplied > 0, couponUsagePending: Boolean(appliedCoupon?.id), createdAt: new Date().toISOString(), timestamp: Date.now() });
-                    localStorage.setItem('myOrders', JSON.stringify(existingOrders));
+                    getCustomerStorage().setItem('myOrders', JSON.stringify(existingOrders));
                     if (phoneWalletId) {
-                        localStorage.setItem('milano_customer_wallet_phone_id', phoneWalletId);
+                        getCustomerStorage().setItem('milano_customer_wallet_phone_id', phoneWalletId);
                     }
-                    localStorage.removeItem('cart');
-                    localStorage.removeItem('cart_coupon');
+                    getCustomerStorage().removeItem('cart');
+                    getCustomerStorage().removeItem('cart_coupon');
                     window.dispatchEvent(new CustomEvent('cart-updated'));
                     navigate(`/order-tracking/${newOrderId.replace('#', '')}`);
                     return;

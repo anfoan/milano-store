@@ -6,6 +6,9 @@ import { LanguageProvider } from './context/LanguageContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { AuthProvider } from './context/AuthContext'
 import ErrorBoundary from './components/ErrorBoundary'
+import { initializeCustomerStorage } from './lib/customerStorage'
+
+initializeCustomerStorage()
 
 createRoot(document.getElementById('root')).render(
     <ErrorBoundary>

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { getCustomerStorage } from '../lib/customerStorage';
 import {
     ChevronRight, ShoppingBag, Share2, Star,
     Minus, Plus, ShieldCheck, Truck, Info,
@@ -287,7 +288,7 @@ const ProductDetail = () => {
     useEffect(() => {
         const checkLimit = () => {
             if (cartSettings?.enableMaxCount && cartSettings?.maxProductCount) {
-                const stored = localStorage.getItem('cart');
+                const stored = getCustomerStorage().getItem('cart');
                 const cart = stored ? JSON.parse(stored) : [];
                 const currentTotalItems = Array.isArray(cart) ? cart.reduce((acc, item) => acc + item.quantity, 0) : 0;
                 // Only mark as reached if it ALREADY exceeds the limit (shouldn't happen with our guard)
@@ -328,7 +329,7 @@ const ProductDetail = () => {
     const productAvailable = hasAvailableStock(product);
     const existingCartQuantity = (() => {
         try {
-            const stored = JSON.parse(localStorage.getItem('cart') || '[]');
+            const stored = JSON.parse(getCustomerStorage().getItem('cart') || '[]');
             const match = Array.isArray(stored) && stored.find(item =>
                 item.id === product.id && item.size === selectedSize
             );
@@ -341,7 +342,7 @@ const ProductDetail = () => {
         if (quantity <= 0) return;
         let cart = [];
         try {
-            const stored = localStorage.getItem('cart');
+            const stored = getCustomerStorage().getItem('cart');
             cart = stored ? JSON.parse(stored) : [];
             if (!Array.isArray(cart)) cart = [];
         } catch (e) {
@@ -388,7 +389,7 @@ const ProductDetail = () => {
             cart.push(newItem);
         }
 
-        localStorage.setItem('cart', JSON.stringify(cart));
+        getCustomerStorage().setItem('cart', JSON.stringify(cart));
         window.dispatchEvent(new CustomEvent('cart-updated'));
 
         // Visual Feedback

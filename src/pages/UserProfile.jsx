@@ -13,6 +13,7 @@ import { useSettings } from '../hooks/useSettings';
 import InvoiceTemplate from '../components/InvoiceTemplate';
 import { formatOrderId } from '../lib/orderUtils';
 
+import { getCustomerStorage } from '../lib/customerStorage';
 const toMillis = (value) => {
     if (!value) return 0;
     if (typeof value?.toMillis === 'function') return value.toMillis();
@@ -108,7 +109,7 @@ const UserProfile = () => {
         const walletId = getCustomerWalletId();
         let savedOrders = [];
         try {
-            const stored = JSON.parse(localStorage.getItem('myOrders') || '[]');
+            const stored = JSON.parse(getCustomerStorage().getItem('myOrders') || '[]');
             savedOrders = Array.isArray(stored)
                 ? stored.filter(order => Boolean(walletId) && order?.customerWalletId === walletId)
                 : [];
@@ -146,7 +147,7 @@ const UserProfile = () => {
             const merged = mergeOrders(remoteOrders);
             setOrders(merged);
             try {
-                localStorage.setItem('myOrders', JSON.stringify(merged.map(order => ({
+                getCustomerStorage().setItem('myOrders', JSON.stringify(merged.map(order => ({
                     ...order,
                     createdAt: typeof order.createdAt?.toDate === 'function' ? order.createdAt.toDate().toISOString() : order.createdAt,
                     updatedAt: typeof order.updatedAt?.toDate === 'function' ? order.updatedAt.toDate().toISOString() : order.updatedAt,

@@ -6,6 +6,7 @@ import { uploadChatMedia } from '../services/uploadService';
 import { collection, query, orderBy, onSnapshot, addDoc, serverTimestamp, doc, getDoc, updateDoc } from 'firebase/firestore';
 import { useLanguage } from '../context/LanguageContext';
 
+import { getCustomerStorage } from '../lib/customerStorage';
 const CustomerChat = () => {
     const { chatId } = useParams();
     const navigate = useNavigate();
@@ -37,17 +38,17 @@ const CustomerChat = () => {
                 const docSnap = await getDoc(docRef);
                 if (docSnap.exists()) {
                     const data = docSnap.data();
-                    const deviceKey = localStorage.getItem('milano_chat_device_key');
-                    const activeChatId = localStorage.getItem('milano_active_chat');
+                    const deviceKey = getCustomerStorage().getItem('milano_chat_device_key');
+                    const activeChatId = getCustomerStorage().getItem('milano_active_chat');
                     const ownsChat = data.deviceKey === deviceKey || (!data.deviceKey && activeChatId === chatId);
                     if (!ownsChat) {
                         setChatAccess('denied');
-                        if (activeChatId === chatId) localStorage.removeItem('milano_active_chat');
+                        if (activeChatId === chatId) getCustomerStorage().removeItem('milano_active_chat');
                         navigate('/contact', { replace: true });
                         return;
                     }
                     if (!data.deviceKey && deviceKey) await updateDoc(docRef, { deviceKey });
-                    localStorage.setItem('milano_active_chat', chatId);
+                    getCustomerStorage().setItem('milano_active_chat', chatId);
                     setChatDetails(data);
                     setChatAccess('allowed');
                 } else {

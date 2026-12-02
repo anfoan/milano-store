@@ -7,6 +7,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { normalizeYemenPhone } from '../lib/phoneValidation';
 import { notifyAdminOfNewMessage } from '../lib/pushOrderEvent';
 
+import { getCustomerStorage } from '../lib/customerStorage';
 const Contact = () => {
     const { t, direction } = useLanguage();
     const navigate = useNavigate();
@@ -25,10 +26,10 @@ const Contact = () => {
     const isPhoneValid = /^(70|71|72|73|77|78)\d{7}$/.test(phoneDigits);
 
     const getChatDeviceKey = () => {
-        const existingKey = localStorage.getItem('milano_chat_device_key');
+        const existingKey = getCustomerStorage().getItem('milano_chat_device_key');
         if (existingKey) return existingKey;
         const newKey = window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        localStorage.setItem('milano_chat_device_key', newKey);
+        getCustomerStorage().setItem('milano_chat_device_key', newKey);
         return newKey;
     };
 
@@ -52,7 +53,7 @@ const Contact = () => {
         // window.scrollTo(0, 0); // Handled globally by ScrollToTop
 
         const checkActiveSession = async () => {
-            const activeChatId = localStorage.getItem('milano_active_chat');
+            const activeChatId = getCustomerStorage().getItem('milano_active_chat');
             if (activeChatId) {
                 try {
                     const deviceKey = getChatDeviceKey();
@@ -65,11 +66,11 @@ const Contact = () => {
                             setMessageId(activeChatId);
                             setSubmitted(true);
                         } else if (data.status === 'closed' || data.status === 'closed_by_buyer' || data.deviceKey !== deviceKey) {
-                            localStorage.removeItem('milano_active_chat');
+                            getCustomerStorage().removeItem('milano_active_chat');
                         }
                     } else {
                         // If chat doesn't exist in DB, clear local session
-                        localStorage.removeItem('milano_active_chat');
+                        getCustomerStorage().removeItem('milano_active_chat');
                     }
                 } catch (error) {
                     console.error("Error checking session:", error);
@@ -104,7 +105,7 @@ const Contact = () => {
             void notifyAdminOfNewMessage({ id: docRef.id, name: formData.name, subject: formData.subject });
 
             // Persist session locally
-            localStorage.setItem('milano_active_chat', docRef.id);
+            getCustomerStorage().setItem('milano_active_chat', docRef.id);
 
             setMessageId(docRef.id);
             setSubmitted(true);
