@@ -696,7 +696,7 @@ const Navbar = ({ onCategoryDrawerChange }) => {
                                     <img 
                                         src={theme === 'dark' ? "/favicon-dark.png" : "/favicon-light.png"} 
                                         alt="Cart" 
-                                        className="w-full h-full transition-transform group-hover:scale-[1.15] object-contain relative z-10" 
+                                        className="w-[62px] h-[62px] md:w-[66px] md:h-[66px] transition-transform group-hover:scale-[1.15] object-contain relative z-10"
                                     />
 
                                     {/* Notification Badge - Positioned near the cart handle on the top-left */}
