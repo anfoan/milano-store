@@ -408,7 +408,7 @@ const Account = () => {
                         </div>
                         <div className="min-w-0 text-right">
                             <h1 className="text-lg font-black leading-[1.8] text-gray-900 dark:text-white sm:text-xl">{profile.name}</h1>
-                            <p className="mt-1 truncate text-xs font-bold leading-relaxed text-gray-500 dark:text-gray-400 sm:text-sm" dir="ltr">
+                            <p className="mt-[9px] truncate text-xs font-bold leading-relaxed text-gray-500 dark:text-gray-400 sm:text-sm" dir="ltr">
                                 {profile.phone || (isArabic ? 'لم يتم تسجيل رقم الهاتف' : 'Phone number not registered')}
                             </p>
                         </div>
