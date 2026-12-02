@@ -34,7 +34,7 @@ export const setCustomerPhoneWalletId = (value = '') => {
         const previousWalletId = getCustomerStorage().getItem(PHONE_WALLET_ID_KEY);
         // Never carry a previous customer's local workspace into another phone account.
         // Durable invoices remain in Firebase and are reloaded for the new phone below.
-        if (previousWalletId !== walletId) {
+        if (previousWalletId && previousWalletId !== walletId) {
             getCustomerStorage().removeItem('cart');
             getCustomerStorage().removeItem('cart_coupon');
             getCustomerStorage().removeItem('myOrders');
