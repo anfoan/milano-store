@@ -15,6 +15,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { getLocalizedCurrency } from '../../lib/currencyUtils';
 import { useCurrency } from '../../context/CurrencyContext';
 import InvoiceTemplate from '../InvoiceTemplate';
+import { getNextInvoiceNumber } from '../../lib/invoiceNumber';
 
 const ManualOrderView = ({ lang = 'ar', generalSettings }) => {
     const isRTL = lang === 'ar';
@@ -374,7 +375,7 @@ const ManualOrderView = ({ lang = 'ar', generalSettings }) => {
             const subtotal = calculateSubtotal();
             const deliveryCost = getDeliveryCost();
             const total = (subtotal + deliveryCost) - discount;
-            const orderId = `MIL-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+            const orderId = await getNextInvoiceNumber(db, 'external');
 
             const orderData = {
                 orderId,

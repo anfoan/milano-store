@@ -517,14 +517,14 @@ const Checkout = () => {
         let newOrderId;
         try {
             newOrderId = await Promise.race([
-                getNextInvoiceNumber(db),
+                getNextInvoiceNumber(db, 'store'),
                 new Promise((_, reject) => setTimeout(() => reject(new Error('INVOICE_COUNTER_TIMEOUT')), 2500))
             ]);
         } catch (invoiceError) {
             console.warn('Invoice counter unavailable during storefront checkout; using local fallback.', invoiceError);
-            const counterKey = 'milano_checkout_invoice_sequence';
-            const storedCounter = Number(getCustomerStorage().getItem(counterKey) || 119100);
-            const nextCounter = Math.max(119100, Number.isFinite(storedCounter) ? storedCounter : 119100) + 1;
+            const counterKey = 'milano_store_invoice_sequence';
+            const storedCounter = Number(getCustomerStorage().getItem(counterKey) || 199100);
+            const nextCounter = Math.max(199100, Number.isFinite(storedCounter) ? storedCounter : 199100) + 1;
             getCustomerStorage().setItem(counterKey, String(nextCounter));
             newOrderId = String(nextCounter).padStart(6, '0');
         }

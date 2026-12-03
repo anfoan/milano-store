@@ -18,6 +18,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { getLocalizedCurrency } from '../../lib/currencyUtils';
 import InvoiceTemplate from '../InvoiceTemplate';
 import DraggableScrollContainer from '../DraggableScrollContainer';
+import { getNextInvoiceNumber } from '../../lib/invoiceNumber';
 
 const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
     const isRTL = lang === 'ar';
@@ -435,7 +436,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
         try {
             const subtotal = calculateSubtotal();
             const total = calculateTotal();
-            const orderId = `POS-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+            const orderId = await getNextInvoiceNumber(db, 'pos');
 
             const orderData = {
                 orderId,
