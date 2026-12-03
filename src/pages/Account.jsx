@@ -510,7 +510,7 @@ const Account = () => {
                 </div>
 
                 <section className="mt-4 overflow-hidden rounded-[22px] border border-emerald-200 bg-white shadow-sm dark:border-emerald-400/25 dark:bg-[#1c1c1e]">
-                    <button type="button" onClick={() => setWalletExpanded(value => !value)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-right transition hover:bg-emerald-50/60 dark:hover:bg-emerald-400/5" aria-expanded={walletExpanded}>
+                    <button type="button" onClick={() => setWalletExpanded(value => !value)} className="flex w-full items-center justify-between gap-3 bg-emerald-50/60 px-4 py-3 text-right transition dark:bg-emerald-400/5" aria-expanded={walletExpanded}>
                         <div className="flex min-w-0 items-center gap-3">
                             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-300"><Wallet size={20} strokeWidth={2.4} /></span>
                             <span className="min-w-0">
