@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { doc, getDoc, onSnapshot, setDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, setDoc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
 import { CheckCircle2, Eye, EyeOff, Gift, Pencil, ShieldCheck, Upload, Wallet, X, XCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useCurrency } from '../context/CurrencyContext';
@@ -49,6 +49,48 @@ const saveCustomerAccountToCloud = async ({ phone, password, name }) => {
     await setDoc(credentialRef, { walletId, phone, password, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }, { merge: true });
 };
 
+const moveCustomerAccountToNewPhone = async ({ currentWalletId, requestedWalletId, phone, password, name, existingWallet }) => {
+    const oldOrdersSnapshot = await getDocs(collection(db, 'customer_wallets', currentWalletId, 'orders'));
+    const nextWallet = {
+        ...existingWallet,
+        walletId: requestedWalletId,
+        phone,
+        customerName: name || DEFAULT_PROFILE.name,
+        pinHash: await hashWalletPin(password),
+        pinConfigured: true,
+        deviceBound: true,
+        updatedAt: serverTimestamp()
+    };
+    const firstBatch = writeBatch(db);
+    firstBatch.set(doc(db, 'customer_wallets', requestedWalletId), nextWallet);
+    firstBatch.set(doc(db, 'wallet_customer_credentials', requestedWalletId), {
+        walletId: requestedWalletId,
+        phone,
+        password,
+        updatedAt: serverTimestamp()
+    }, { merge: true });
+    await firstBatch.commit();
+
+    const orderWrites = [];
+    oldOrdersSnapshot.docs.forEach(orderSnapshot => {
+        const nextOrderRef = doc(db, 'customer_wallets', requestedWalletId, 'orders', orderSnapshot.id);
+        const oldOrderRef = doc(db, 'customer_wallets', currentWalletId, 'orders', orderSnapshot.id);
+        orderWrites.push({ nextOrderRef, oldOrderRef, data: orderSnapshot.data() });
+    });
+    for (let start = 0; start < orderWrites.length; start += 200) {
+        const batch = writeBatch(db);
+        orderWrites.slice(start, start + 200).forEach(({ nextOrderRef, oldOrderRef, data }) => {
+            batch.set(nextOrderRef, data);
+            batch.delete(oldOrderRef);
+        });
+        await batch.commit();
+    }
+
+    await deleteDoc(doc(db, 'customer_wallets', currentWalletId));
+    await deleteDoc(doc(db, 'wallet_customer_credentials', currentWalletId));
+    return requestedWalletId;
+};
+
 const verifyCustomerAccountFromCloud = async (phone, password) => {
     const walletId = getPhoneWalletId(phone);
     if (!walletId) return false;
@@ -70,14 +112,17 @@ const syncCustomerProfileToCloud = async ({ walletId: savedWalletId, previousPho
     const pinHash = await hashWalletPin(password);
     const existingWallet = await getDoc(walletRef);
     if (existingWallet.exists()) {
-        await updateDoc(walletRef, {
-            phone,
-            customerName: name || DEFAULT_PROFILE.name,
-            pinHash,
-            pinConfigured: true,
-            deviceBound: true,
-            updatedAt: serverTimestamp()
-        });
+        if (requestedWalletId && requestedWalletId !== walletId) {
+            return moveCustomerAccountToNewPhone({
+                currentWalletId: walletId,
+                requestedWalletId,
+                phone,
+                password,
+                name,
+                existingWallet: existingWallet.data()
+            });
+        }
+        await updateDoc(walletRef, { phone, customerName: name || DEFAULT_PROFILE.name, pinHash, pinConfigured: true, deviceBound: true, updatedAt: serverTimestamp() });
     } else throw new Error('ACCOUNT_RECORD_NOT_FOUND');
     await setDoc(doc(db, 'wallet_customer_credentials', walletId), {
         walletId,
@@ -177,10 +222,12 @@ const Account = () => {
         setProfileSaving(true);
         setProfileError('');
         try {
-            await syncCustomerProfileToCloud({ walletId: profile.walletId, previousPhone: profile.phone, phone: nextProfile.phone, password: draft.password, name: nextProfile.name });
+            const savedWalletId = await syncCustomerProfileToCloud({ walletId: profile.walletId, previousPhone: profile.phone, phone: nextProfile.phone, password: draft.password, name: nextProfile.name });
+            nextProfile.walletId = savedWalletId || getPhoneWalletId(nextProfile.phone);
             getCustomerStorage().setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: nextProfile.phone, password: draft.password }));
             setProfile(nextProfile);
             getCustomerStorage().setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+            setCustomerPhoneWalletId(nextProfile.phone);
             setIsEditing(false);
         } catch (error) {
             console.error('Customer profile sync failed:', error);
