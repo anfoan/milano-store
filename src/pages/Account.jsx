@@ -34,7 +34,7 @@ const saveCustomerAccountToCloud = async ({ phone, password, name }) => {
     const walletSettings = walletSettingsSnapshot.exists() ? walletSettingsSnapshot.data() : {};
     const initialBalance = walletSettings.enabled === false
         ? 0
-        : Math.max(0, Number(walletSettings.defaultReward || 0));
+        : Math.max(0, Number(walletSettings.welcomeReward ?? walletSettings.defaultReward ?? 0));
     await setDoc(walletRef, {
         walletId,
         phone,

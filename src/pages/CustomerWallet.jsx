@@ -122,7 +122,7 @@ const CustomerWallet = () => {
                 if (snapshot.exists() && previous.pinConfigured && (!isChangingPassword || phoneWalletId !== walletId)) throw new Error('PHONE_ALREADY_REGISTERED');
                 const isNewPhoneWallet = !snapshot.exists();
                 const initialReward = walletSettingsAvailable && walletSettings.enabled !== false
-                    ? Math.max(0, Number(walletSettings.defaultReward || 0))
+                    ? Math.max(0, Number(walletSettings.welcomeReward ?? walletSettings.defaultReward ?? 0))
                     : 0;
                 const walletData = {
                     walletId: phoneWalletId,
