@@ -172,6 +172,7 @@ const Account = () => {
     const [authLoading, setAuthLoading] = useState(false);
     const [profileError, setProfileError] = useState('');
     const [profileSaving, setProfileSaving] = useState(false);
+    const [currentPassword, setCurrentPassword] = useState('');
     const [showProfilePassword, setShowProfilePassword] = useState(false);
     const [showAuthPassword, setShowAuthPassword] = useState(false);
     const [wallet, setWallet] = useState(null);
@@ -196,6 +197,7 @@ const Account = () => {
         let savedPassword = '';
         try { savedPassword = JSON.parse(getCustomerStorage().getItem(AUTH_STORAGE_KEY) || 'null')?.password || ''; } catch { savedPassword = ''; }
         setDraft({ ...profile, password: savedPassword });
+        setCurrentPassword('');
         setProfileError('');
         setShowProfilePassword(false);
         setIsEditing(true);
@@ -203,6 +205,7 @@ const Account = () => {
 
     const closeEditor = () => {
         setDraft(profile);
+        setCurrentPassword('');
         setProfileError('');
         setIsEditing(false);
     };
@@ -222,6 +225,22 @@ const Account = () => {
         setProfileSaving(true);
         setProfileError('');
         try {
+            if (nextProfile.phone !== profile.phone) {
+                if (!isValidWalletPin(currentPassword)) {
+                    setProfileError(isArabic ? 'أدخل كلمة المرور الحالية بشكل صحيح قبل تغيير رقم الهاتف' : 'Enter the current password before changing the phone number');
+                    setProfileSaving(false);
+                    return;
+                }
+                const currentWalletId = profile.walletId || getPhoneWalletId(profile.phone);
+                const currentWalletSnapshot = currentWalletId ? await getDoc(doc(db, 'customer_wallets', currentWalletId)) : null;
+                const currentPasswordMatches = currentWalletSnapshot?.exists()
+                    && currentWalletSnapshot.data()?.pinHash === await hashWalletPin(currentPassword);
+                if (!currentPasswordMatches) {
+                    setProfileError(isArabic ? 'كلمة المرور الحالية غير صحيحة' : 'The current password is incorrect');
+                    setProfileSaving(false);
+                    return;
+                }
+            }
             const savedWalletId = await syncCustomerProfileToCloud({ walletId: profile.walletId, previousPhone: profile.phone, phone: nextProfile.phone, password: draft.password, name: nextProfile.name });
             nextProfile.walletId = savedWalletId || getPhoneWalletId(nextProfile.phone);
             getCustomerStorage().setItem(AUTH_STORAGE_KEY, JSON.stringify({ phone: nextProfile.phone, password: draft.password }));
@@ -575,7 +594,22 @@ const Account = () => {
                             </label>
                         </div>
 
-                        <label className="mt-3 block space-y-1.5">
+                        <div className="mt-3 block space-y-1.5">
+                            {draft.phone !== profile.phone && (
+                                <label className="mb-3 block space-y-1.5">
+                                    <span className="relative -translate-x-[5px] block text-xs font-black text-gray-600 dark:text-gray-300">{isArabic ? 'كلمة المرور الحالية' : 'Current password'}</span>
+                                    <input
+                                        type="password"
+                                        inputMode="numeric"
+                                        maxLength={6}
+                                        value={currentPassword}
+                                        onChange={event => { setCurrentPassword(event.target.value.replace(/[^0-9]/g, '').slice(0, 6)); setProfileError(''); }}
+                                        placeholder={isArabic ? 'أدخل كلمة المرور الحالية' : 'Enter current password'}
+                                        className="w-full rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-center text-sm font-bold leading-[1.8] text-gray-900 outline-none focus:border-amber-500 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-white"
+                                        dir="ltr"
+                                    />
+                                </label>
+                            )}
                             <span className="relative -translate-x-[5px] block text-xs font-black text-gray-600 dark:text-gray-300">{isArabic ? 'كلمة المرور' : 'Password'}</span>
                             <div className="relative">
                                 <input
@@ -592,7 +626,7 @@ const Account = () => {
                                     {showProfilePassword ? <EyeOff size={17} /> : <Eye size={17} />}
                                 </button>
                             </div>
-                        </label>
+                        </div>
                         {profileError && <p aria-live="polite" className="mt-3 text-center text-xs font-bold text-red-500">{profileError}</p>}
 
                         <label className="hidden">
