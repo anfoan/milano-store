@@ -484,8 +484,8 @@ const Account = () => {
     }
 
     return (
-        <section className="min-h-[70vh] bg-brand-gray px-4 pt-2 pb-5 dark:bg-[#0f1218] sm:px-6 sm:pt-3 sm:pb-8" dir={isArabic ? 'rtl' : 'ltr'}>
-            <div className="mx-auto max-w-3xl">
+        <section className="flex min-h-[70vh] flex-col bg-brand-gray px-4 pt-2 pb-5 dark:bg-[#0f1218] sm:px-6 sm:pt-3 sm:pb-8" dir={isArabic ? 'rtl' : 'ltr'}>
+            <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col">
                 <div className="flex min-h-[92px] items-center justify-between gap-4 rounded-[22px] border border-gray-100 bg-white px-4 py-3 shadow-sm dark:border-white/10 dark:bg-[#1c1c1e] sm:min-h-[108px] sm:px-6">
                     <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                         <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-50 dark:bg-white/5 sm:h-20 sm:w-20">
@@ -646,7 +646,7 @@ const Account = () => {
                     </div>
                 )}
 
-                <button type="button" onClick={handleLogout} className="mx-auto mt-10 block w-fit rounded-lg bg-red-500/10 px-4 py-1.5 text-center text-sm font-black text-red-500 hover:bg-red-500/15 hover:text-red-600">
+                <button type="button" onClick={handleLogout} className="mx-auto mt-auto mb-2 block w-fit rounded-lg bg-red-500/10 px-4 py-1.5 text-center text-sm font-black text-red-500 hover:bg-red-500/15 hover:text-red-600">
                     {isArabic ? 'تسجيل الخروج' : 'Log out'}
                 </button>
             </div>
