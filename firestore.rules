@@ -89,7 +89,11 @@ service cloud.firestore {
       // of their phone-linked wallet. Existing balances stay unchanged and protected.
       function validInitialStoreReward() {
         return walletIsEnabled() && exists(/databases/$(database)/documents/settings/wallet) &&
-          request.resource.data.balance == get(/databases/$(database)/documents/settings/wallet).data.defaultReward;
+          request.resource.data.balance == (
+            get(/databases/$(database)/documents/settings/wallet).data.welcomeReward != null
+              ? get(/databases/$(database)/documents/settings/wallet).data.welcomeReward
+              : get(/databases/$(database)/documents/settings/wallet).data.defaultReward
+          );
       }
       function validWalletPinUpdate() {
         return walletIsEnabled() && request.resource.data.walletId == resource.data.walletId &&
