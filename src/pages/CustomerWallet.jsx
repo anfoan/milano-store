@@ -127,6 +127,7 @@ const CustomerWallet = () => {
                 const walletData = {
                     walletId: phoneWalletId,
                     phone: localPhone,
+                    customerName: previous.customerName || 'عنفوان',
                     balance: isNewPhoneWallet ? initialReward : Number(previous.balance || 0),
                     pinHash,
                     pinConfigured: true,
