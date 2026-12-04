@@ -53,13 +53,7 @@ const readCachedRelatedProducts = (product, id) => {
             && !item?.hidden
             && hasAvailableStock(item)
         ));
-        const fallback = cachedProducts.filter(item => (
-            item?.id !== id
-            && item?.category !== product.category
-            && !item?.hidden
-            && hasAvailableStock(item)
-        ));
-        return [...sameCategory, ...fallback].slice(0, 10);
+        return sameCategory.slice(0, 10);
     } catch {
         return [];
     }
@@ -226,19 +220,6 @@ const ProductDetail = () => {
                                     const hasStock = hasAvailableStock(p);
                                     return isVisible && hasStock;
                                 });
-                        }
-
-                        if (related.length < 4) {
-                            const qGeneral = query(collection(db, "products"), limit(10));
-                            const generalSnap = await getDocs(qGeneral);
-                            const general = generalSnap.docs
-                                .map(d => ({ id: d.id, ...d.data() }))
-                                .filter(p => {
-                                    const isVisible = !p.hidden && p.id !== id && !related.some(r => r.id === p.id);
-                                    const hasStock = hasAvailableStock(p);
-                                    return isVisible && hasStock;
-                                });
-                            related = [...related, ...general].slice(0, 10);
                         }
 
                         if (!cancelled) setRelatedProducts(related);
