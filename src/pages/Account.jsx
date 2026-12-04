@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, setDoc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
-import { CheckCircle2, Eye, EyeOff, Gift, Pencil, ShieldCheck, Upload, Wallet, X, XCircle } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, Gift, MapPin, Package, Pencil, ShieldCheck, Truck, Upload, Wallet, X, XCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { db } from '../lib/firebase';
@@ -178,6 +178,10 @@ const Account = () => {
     const [wallet, setWallet] = useState(null);
     const [walletSettings, setWalletSettings] = useState({ defaultReward: 500, enabled: true });
     const [walletExpanded, setWalletExpanded] = useState(false);
+    const [trackingInvoice, setTrackingInvoice] = useState('');
+    const [trackingOrder, setTrackingOrder] = useState(null);
+    const [trackingError, setTrackingError] = useState('');
+    const [trackingLoading, setTrackingLoading] = useState(false);
 
     useEffect(() => {
         if (!isAuthenticated || !profile.walletId) {
@@ -266,6 +270,54 @@ const Account = () => {
         const reader = new FileReader();
         reader.onload = () => setDraft(previous => ({ ...previous, avatar: reader.result }));
         reader.readAsDataURL(file);
+    };
+
+    const normalizeOrderNumber = value => String(value || '')
+        .replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit))
+        .replace(/^#+/, '')
+        .replace(/\s+/g, '')
+        .trim();
+
+    const orderStatusKey = status => {
+        const value = String(status || '').toLowerCase();
+        if (value.includes('complete') || value.includes('مكتمل') || value.includes('تم التوصيل')) return 'completed';
+        if (value.includes('ship') || value.includes('توصيل') || value.includes('delivery')) return 'shipping';
+        if (value.includes('process') || value.includes('تجهيز')) return 'processing';
+        return 'new';
+    };
+
+    const searchForOrder = async event => {
+        event.preventDefault();
+        const invoiceNumber = normalizeOrderNumber(trackingInvoice);
+        if (!invoiceNumber) return;
+        setTrackingLoading(true);
+        setTrackingOrder(null);
+        setTrackingError('');
+        try {
+            let orders = [];
+            try {
+                const storedOrders = JSON.parse(getCustomerStorage().getItem('myOrders') || '[]');
+                orders = Array.isArray(storedOrders) ? storedOrders : [];
+            } catch {
+                orders = [];
+            }
+            if (profile.walletId) {
+                const snapshot = await getDocs(collection(db, 'customer_wallets', profile.walletId, 'orders'));
+                orders = [...orders, ...snapshot.docs.map(item => ({ id: item.id, ...item.data() }))];
+            }
+            const foundOrder = orders.find(order => [order.orderId, order.sourceOrderId, order.id]
+                .some(value => normalizeOrderNumber(value) === invoiceNumber));
+            if (!foundOrder) {
+                setTrackingError(isArabic ? 'لم يتم العثور على فاتورة بهذا الرقم.' : 'No invoice was found with this number.');
+                return;
+            }
+            setTrackingOrder(foundOrder);
+        } catch (error) {
+            console.error('Account order tracking search failed:', error);
+            setTrackingError(isArabic ? 'تعذر البحث عن الطلب. حاول مرة أخرى.' : 'Unable to search for the order. Please try again.');
+        } finally {
+            setTrackingLoading(false);
+        }
     };
 
     const handlePhoneChange = (event) => {
@@ -544,6 +596,47 @@ const Account = () => {
                             </div>
                         </div>
                     )}
+                </section>
+
+                <section className="mt-4 rounded-[22px] border border-cyan-200 bg-white p-4 shadow-sm dark:border-cyan-400/25 dark:bg-[#1c1c1e] sm:p-5">
+                    <form onSubmit={searchForOrder} className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <input
+                            type="text"
+                            inputMode="numeric"
+                            dir="ltr"
+                            value={trackingInvoice}
+                            onChange={event => { setTrackingInvoice(event.target.value.replace(/[^0-9٠-٩#\s]/g, '')); setTrackingError(''); setTrackingOrder(null); }}
+                            placeholder={isArabic ? 'ادخل رقم الطلب لتتبع طلبك' : 'Enter the order number to track your order'}
+                            className="h-11 flex-1 rounded-xl border border-cyan-200 bg-cyan-50/50 px-3 text-center text-sm font-black text-gray-900 outline-none placeholder:text-cyan-500 focus:border-cyan-500 dark:border-cyan-400/25 dark:bg-cyan-400/10 dark:text-white"
+                        />
+                        <button type="submit" disabled={trackingLoading || !trackingInvoice.trim()} className="h-11 rounded-xl bg-cyan-600 px-5 text-sm font-black text-white transition hover:bg-cyan-700 disabled:cursor-not-allowed disabled:opacity-50">
+                            {trackingLoading ? (isArabic ? 'جاري البحث...' : 'Searching...') : (isArabic ? 'تتبع الطلب' : 'Track order')}
+                        </button>
+                    </form>
+                    {trackingError && <p className="mt-2 text-center text-xs font-bold text-red-500" aria-live="polite">{trackingError}</p>}
+                    {trackingOrder && (() => {
+                        const status = orderStatusKey(trackingOrder.status);
+                        const currentStep = ['new', 'processing', 'shipping', 'completed'].indexOf(status);
+                        const stages = [
+                            { key: 'new', label: isArabic ? 'قيد المراجعة' : 'Under review', icon: CheckCircle2 },
+                            { key: 'processing', label: isArabic ? 'قيد التجهيز' : 'Preparing', icon: Package },
+                            { key: 'shipping', label: isArabic ? 'قيد التوصيل' : 'Out for delivery', icon: Truck },
+                            { key: 'completed', label: isArabic ? 'مكتمل' : 'Completed', icon: MapPin }
+                        ];
+                        return <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50/70 px-2 py-4 dark:border-white/10 dark:bg-white/5" aria-live="polite">
+                            <div className="flex items-start" dir="rtl">
+                                {stages.map((stage, index) => {
+                                    const StageIcon = stage.icon;
+                                    const active = index <= currentStep;
+                                    return <div key={stage.key} className="relative flex min-w-0 flex-1 flex-col items-center text-center">
+                                        {index < stages.length - 1 && <span className={`absolute right-1/2 top-4 h-0.5 w-full ${index < currentStep ? 'bg-cyan-400' : 'bg-slate-200 dark:bg-white/10'}`} />}
+                                        <span className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 ${active ? 'border-cyan-500 bg-cyan-50 text-cyan-600 dark:bg-cyan-400/15 dark:text-cyan-300' : 'border-slate-200 bg-white text-slate-300 dark:border-white/10 dark:bg-[#1c1c1e] dark:text-slate-500'}`}><StageIcon size={14} /></span>
+                                        <span className={`mt-2 whitespace-nowrap text-[9px] font-black ${active ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400'}`}>{stage.label}</span>
+                                    </div>;
+                                })}
+                            </div>
+                        </div>;
+                    })()}
                 </section>
 
                 {isEditing && (
