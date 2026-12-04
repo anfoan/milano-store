@@ -301,11 +301,15 @@ const Account = () => {
             } catch {
                 orders = [];
             }
+            let remoteOrders = [];
             if (profile.walletId) {
                 const snapshot = await getDocs(collection(db, 'customer_wallets', profile.walletId, 'orders'));
-                orders = [...orders, ...snapshot.docs.map(item => ({ id: item.id, ...item.data() }))];
+                remoteOrders = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
             }
-            const foundOrder = orders.find(order => [order.orderId, order.sourceOrderId, order.id]
+            const orderKey = order => normalizeOrderNumber(order?.orderId || order?.sourceOrderId || order?.id);
+            const remoteKeys = new Set(remoteOrders.map(orderKey).filter(Boolean));
+            const mergedOrders = [...remoteOrders, ...orders.filter(order => !remoteKeys.has(orderKey(order)))];
+            const foundOrder = mergedOrders.find(order => [order.orderId, order.sourceOrderId, order.id]
                 .some(value => normalizeOrderNumber(value) === invoiceNumber));
             if (!foundOrder) {
                 setTrackingError(isArabic ? 'لم يتم العثور على فاتورة بهذا الرقم.' : 'No invoice was found with this number.');
@@ -618,10 +622,10 @@ const Account = () => {
                         const status = orderStatusKey(trackingOrder.status);
                         const currentStep = ['new', 'processing', 'shipping', 'completed'].indexOf(status);
                         const stages = [
-                            { key: 'new', label: isArabic ? 'قيد المراجعة' : 'Under review', icon: CheckCircle2 },
-                            { key: 'processing', label: isArabic ? 'قيد التجهيز' : 'Preparing', icon: Package },
-                            { key: 'shipping', label: isArabic ? 'قيد التوصيل' : 'Out for delivery', icon: Truck },
-                            { key: 'completed', label: isArabic ? 'مكتمل' : 'Completed', icon: MapPin }
+                            { key: 'new', label: isArabic ? 'قيد المراجعة' : 'Under review', icon: CheckCircle2, activeTone: 'border-orange-500 bg-orange-50 text-orange-600 dark:bg-orange-400/15 dark:text-orange-300', lineTone: 'bg-orange-400' },
+                            { key: 'processing', label: isArabic ? 'قيد التجهيز' : 'Preparing', icon: Package, activeTone: 'border-purple-500 bg-purple-50 text-purple-600 dark:bg-purple-400/15 dark:text-purple-300', lineTone: 'bg-purple-400' },
+                            { key: 'shipping', label: isArabic ? 'قيد التوصيل' : 'Out for delivery', icon: Truck, activeTone: 'border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-400/15 dark:text-blue-300', lineTone: 'bg-blue-400' },
+                            { key: 'completed', label: isArabic ? 'مكتمل' : 'Completed', icon: MapPin, activeTone: 'border-green-500 bg-green-50 text-green-600 dark:bg-green-400/15 dark:text-green-300', lineTone: 'bg-green-400' }
                         ];
                         return <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50/70 px-2 py-4 dark:border-white/10 dark:bg-white/5" aria-live="polite">
                             <div className="flex items-start" dir="rtl">
@@ -629,8 +633,8 @@ const Account = () => {
                                     const StageIcon = stage.icon;
                                     const active = index <= currentStep;
                                     return <div key={stage.key} className="relative flex min-w-0 flex-1 flex-col items-center text-center">
-                                        {index < stages.length - 1 && <span className={`absolute right-1/2 top-4 h-0.5 w-full ${index < currentStep ? 'bg-cyan-400' : 'bg-slate-200 dark:bg-white/10'}`} />}
-                                        <span className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 ${active ? 'border-cyan-500 bg-cyan-50 text-cyan-600 dark:bg-cyan-400/15 dark:text-cyan-300' : 'border-slate-200 bg-white text-slate-300 dark:border-white/10 dark:bg-[#1c1c1e] dark:text-slate-500'}`}><StageIcon size={14} /></span>
+                                        {index < stages.length - 1 && <span className={`absolute right-1/2 top-4 h-0.5 w-full ${index < currentStep ? stages[index].lineTone : 'bg-slate-200 dark:bg-white/10'}`} />}
+                                        <span className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 ${active ? stages[index].activeTone : 'border-slate-200 bg-white text-slate-300 dark:border-white/10 dark:bg-[#1c1c1e] dark:text-slate-500'}`}><StageIcon size={14} /></span>
                                         <span className={`mt-2 whitespace-nowrap text-[9px] font-black ${active ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400'}`}>{stage.label}</span>
                                     </div>;
                                 })}
