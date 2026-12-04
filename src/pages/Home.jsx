@@ -41,13 +41,14 @@ const optimizeImageUrl = (url, width, version) => {
     try {
         const parsed = new URL(url, window.location.href);
         if (parsed.hostname.includes('res.cloudinary.com') && parsed.pathname.includes('/upload/')) {
-            parsed.pathname = parsed.pathname.replace('/upload/', `/upload/f_auto,q_90,dpr_auto,w_${width}/`);
+            parsed.pathname = parsed.pathname.replace('/upload/', `/upload/f_auto,q_100,dpr_auto,w_${width}/`);
             if (version) parsed.searchParams.set('v', String(version));
             return parsed.toString();
         }
         if (parsed.hostname.includes('images.unsplash.com')) {
             parsed.searchParams.set('auto', 'format');
             parsed.searchParams.set('fit', 'crop');
+            parsed.searchParams.set('q', '100');
             parsed.searchParams.set('w', String(width));
             if (version) parsed.searchParams.set('v', String(version));
             return parsed.toString();
