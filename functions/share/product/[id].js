@@ -79,7 +79,7 @@ export async function onRequestGet({ params, request }) {
         product.code ? `رمز المنتج: ${product.code}` : ''
     ].filter(Boolean).join('\n');
     const safeName = escapeHtml(name);
-    const safeDescription = escapeHtml(shareDescription);
+    const safeDescription = escapeHtml(shareDescription).replace(/\n/g, '&#10;');
     const safeImage = escapeHtml(image);
     const safeProductUrl = escapeHtml(productUrl);
 
