@@ -383,13 +383,18 @@ const ProductDetail = () => {
         setShowShare(true);
     };
 
+    const handleBack = () => {
+        if (window.history.length > 1) navigate(-1);
+        else navigate('/');
+    };
+
     return (
         <div className="min-h-screen bg-gray-50 dark:bg-[#0f1218] text-gray-900 dark:text-white font-['Cairo'] transition-colors duration-300">
             <main className="w-full px-0 pt-0 pb-4">
                 {/* Modern Back Button Header */}
                 <div className="flex items-center gap-3 mb-0 pt-2 px-3 md:px-6">
                     <button
-                        onClick={() => navigate(-1)}
+                        onClick={handleBack}
                         className="w-10 h-10 rounded-full bg-gray-200/50 dark:bg-white/10 backdrop-blur-md flex items-center justify-center text-gray-900 dark:text-white hover:bg-gray-300/50 dark:hover:bg-white/20 transition-all shadow-sm border border-gray-200 dark:border-white/5"
                     >
                         <ArrowRight size={20} />

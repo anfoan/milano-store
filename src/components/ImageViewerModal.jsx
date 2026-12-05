@@ -78,7 +78,7 @@ const ImageViewerModal = ({ isOpen, onClose, images, initialIndex = 0 }) => {
                 onClick={onClose} // Clicking backdrop closes
             >
                 {/* Top Bar */}
-                <div className="w-full flex items-center justify-between px-6 py-2 text-white z-50">
+                <div className="w-full flex items-center justify-between px-6 pt-12 pb-2 text-white z-50">
                     <span className="text-lg font-medium">{currentIndex + 1} / {images.length}</span>
                     <div className="flex items-center gap-4">
                         <button onClick={(e) => { e.stopPropagation(); setIsZoomed(!isZoomed); }} className="hover:text-blue-500 transition-colors"><ZoomIn size={24} /></button>
