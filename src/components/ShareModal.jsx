@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Image as ImageIcon, FileText, Link2, Share2 } from 'lucide-react';
+import { X, Link2 } from 'lucide-react';
 import { useCurrency } from '../context/CurrencyContext';
 
 const ShareModal = ({ isOpen, onClose, product }) => {
@@ -46,48 +46,7 @@ const ShareModal = ({ isOpen, onClose, product }) => {
         }
     };
 
-    const shareProductImage = async () => {
-        if (!product?.mainImage) return;
-        try {
-            const response = await fetch(product.mainImage, { mode: 'cors' });
-            if (!response.ok) throw new Error('Unable to load product image');
-            const blob = await response.blob();
-            const extension = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'jpg';
-            const file = new File([blob], `${productName.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 48) || 'milano-product'}.${extension}`, { type: blob.type || 'image/jpeg' });
-            const shareData = { files: [file], title: productName, text: shareText, url: productUrl };
-            if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-                await navigator.share(shareData);
-                return;
-            }
-        } catch (error) {
-            if (error?.name === 'AbortError') return;
-            console.warn('Product image sharing unavailable:', error);
-        }
-        window.open(product.mainImage, '_blank', 'noopener,noreferrer');
-    };
-
     const shareOptions = [
-        {
-            title: "صور المنتج",
-            subtitle: `عدد الصور: ${[product?.mainImage, ...(product?.gallery || [])].filter(Boolean).length}`,
-            badge: `${[product?.mainImage, ...(product?.gallery || [])].filter(Boolean).length}`,
-            icon: <ImageIcon className="w-6 h-6" />,
-            onClick: shareProductImage
-        },
-        {
-            title: "مشاركة النص",
-            subtitle: "مشاركة وصف المنتج",
-            icon: <FileText className="w-6 h-6" />,
-            onClick: async () => {
-                if (navigator.share) {
-                    try {
-                        await navigator.share({ title: productName, text: sharePayloadText, url: productUrl });
-                    } catch (error) {
-                        if (error?.name !== 'AbortError') await copyShareText();
-                    }
-                } else await copyShareText();
-            }
-        },
         {
             title: "رابط المنتج",
             subtitle: "مشاركة أو نسخ الرابط",
@@ -131,12 +90,12 @@ const ShareModal = ({ isOpen, onClose, product }) => {
                     </div>
 
                     {/* Options Grid */}
-                    <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#1c1c1e]">
+                    <div className="p-6 md:p-8 flex justify-center bg-[#1c1c1e]">
                         {shareOptions.map((opt, idx) => (
                             <button
                                 key={idx}
                                 onClick={opt.onClick}
-                                className="flex flex-col items-center justify-center p-6 rounded-[24px] bg-[#252529] border border-white/5 hover:border-blue-500/50 hover:bg-[#2a2a2e] transition-all group"
+                                className="w-full max-w-sm flex flex-col items-center justify-center p-6 rounded-[24px] bg-[#252529] border border-white/5 hover:border-blue-500/50 hover:bg-[#2a2a2e] transition-all group"
                             >
                                 <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center text-white mb-4 group-hover:scale-110 transition-transform">
                                     {opt.icon}
