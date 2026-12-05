@@ -4,35 +4,20 @@ import { X, Link2 } from 'lucide-react';
 import { useCurrency } from '../context/CurrencyContext';
 
 const ShareModal = ({ isOpen, onClose, product }) => {
-    const { formatPrice, activeCurrency } = useCurrency();
+    const { activeCurrency } = useCurrency();
     if (!isOpen) return null;
 
-    const productName = product?.name || 'منتج ميلانو';
     const productUrl = product?.id
         ? `${window.location.origin}/share/product/${encodeURIComponent(product.id)}?currency=${activeCurrency}`
         : window.location.href;
-    const productPrice = Number(product?.priceAfterDiscount && product.priceAfterDiscount < product.price
-        ? product.priceAfterDiscount
-        : product?.price || 0);
-    const formattedPrice = formatPrice(productPrice);
-    const description = String(product?.description || product?.details || '')
-        .replace(/<[^>]*>/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    const shareText = [
-        productName,
-        description,
-        `السعر: ${formattedPrice}`
-    ].filter(Boolean).join('\n');
-    const sharePayloadText = `${shareText}\n${productUrl}`;
 
-    const copyShareText = async () => {
+    const copyProductLink = async () => {
         try {
             if (navigator.clipboard?.writeText) {
-                await navigator.clipboard.writeText(sharePayloadText);
+                await navigator.clipboard.writeText(productUrl);
             } else {
                 const textarea = document.createElement('textarea');
-                textarea.value = sharePayloadText;
+                textarea.value = productUrl;
                 textarea.setAttribute('readonly', '');
                 textarea.style.position = 'fixed';
                 textarea.style.opacity = '0';
@@ -42,9 +27,9 @@ const ShareModal = ({ isOpen, onClose, product }) => {
                 textarea.remove();
                 if (!copied) throw new Error('Copy command failed');
             }
-            alert('تم نسخ بيانات المنتج!');
+            alert('تم النسخ');
         } catch {
-            alert('تعذر نسخ بيانات المنتج.');
+            alert('تعذر نسخ الرابط.');
         }
     };
 
@@ -53,15 +38,7 @@ const ShareModal = ({ isOpen, onClose, product }) => {
             title: "رابط المنتج",
             subtitle: "مشاركة أو نسخ الرابط",
             icon: <Link2 className="w-6 h-6" />,
-            onClick: async () => {
-                if (navigator.share) {
-                    try {
-                        await navigator.share({ title: productName, text: sharePayloadText, url: productUrl });
-                    } catch (error) {
-                        if (error?.name !== 'AbortError') await copyShareText();
-                    }
-                } else await copyShareText();
-            }
+            onClick: copyProductLink
         }
     ];
 
