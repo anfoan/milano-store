@@ -103,7 +103,7 @@ const ImageViewerModal = ({ isOpen, onClose, images, initialIndex = 0 }) => {
                     </button>
 
                     {/* Image */}
-                    <div className={`relative transition-transform duration-300 ${isZoomed ? 'scale-150 cursor-zoom-out' : 'cursor-zoom-in'}`}
+                    <div className={`relative -translate-y-8 md:-translate-y-10 transition-transform duration-300 ${isZoomed ? 'scale-150 cursor-zoom-out' : 'cursor-zoom-in'}`}
                         onClick={() => setIsZoomed(!isZoomed)}
                     >
                         <img
