@@ -10,8 +10,9 @@ const ShareModal = ({ isOpen, onClose, product }) => {
     const productUrl = product?.id
         ? `${window.location.origin}/share/product/${encodeURIComponent(product.id)}?currency=${activeCurrency}&v=6`
         : window.location.href;
+    const productName = product?.name || 'منتج ميلانو';
 
-    const copyProductLink = async () => {
+    const writeProductLink = async () => {
         try {
             if (navigator.clipboard?.writeText) {
                 await navigator.clipboard.writeText(productUrl);
@@ -27,18 +28,35 @@ const ShareModal = ({ isOpen, onClose, product }) => {
                 textarea.remove();
                 if (!copied) throw new Error('Copy command failed');
             }
-            alert('تم النسخ');
+            return true;
         } catch {
-            alert('تعذر نسخ الرابط.');
+            return false;
         }
+    };
+
+    const copyProductLink = async () => {
+        if (await writeProductLink()) alert('تم النسخ');
+        else alert('تعذر نسخ الرابط.');
+    };
+
+    const shareProductLink = async () => {
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: productName, text: productUrl, url: productUrl });
+                return;
+            } catch (error) {
+                if (error?.name === 'AbortError') return;
+            }
+        }
+        await copyProductLink();
     };
 
     const shareOptions = [
         {
             title: "رابط المنتج",
-            subtitle: "مشاركة أو نسخ الرابط",
+            subtitle: "اضغط على رابط المتجر للمشاركة.",
             icon: <Link2 className="w-6 h-6" />,
-            onClick: copyProductLink
+            onClick: shareProductLink
         }
     ];
 
@@ -65,7 +83,7 @@ const ShareModal = ({ isOpen, onClose, product }) => {
                             <h2 className="text-white text-2xl font-black">مشاركة</h2>
                             <div className="w-0 h-0 border-t-[10px] border-t-transparent border-b-[10px] border-b-transparent border-r-[15px] border-r-blue-500"></div>
                         </div>
-                        <p className="text-gray-400 text-center font-bold text-sm">اختر طريقة واحدة للمشاركة.</p>
+                        <p className="text-gray-400 text-center font-bold text-sm">اضغط على رابط المتجر للمشاركة.</p>
                     </div>
 
                     {/* Options Grid */}
