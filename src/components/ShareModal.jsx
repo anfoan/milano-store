@@ -54,7 +54,7 @@ const ShareModal = ({ isOpen, onClose, product }) => {
     const shareOptions = [
         {
             title: "رابط المنتج",
-            subtitle: "اضغط على رابط المتجر للمشاركة.",
+            subtitle: "اضغط على رابط المنتج للمشاركة.",
             icon: <Link2 className="w-6 h-6" />,
             onClick: shareProductLink
         }
@@ -74,7 +74,7 @@ const ShareModal = ({ isOpen, onClose, product }) => {
                     <div className="relative p-6 pt-8 bg-[#252529]">
                         <button
                             onClick={onClose}
-                            className="absolute top-6 left-6 w-10 h-10 bg-white/10 rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+                            className="absolute top-6 left-6 w-10 h-10 bg-red-600 rounded-full flex items-center justify-center text-white hover:bg-red-700 transition-colors"
                         >
                             <X size={20} />
                         </button>
@@ -83,7 +83,7 @@ const ShareModal = ({ isOpen, onClose, product }) => {
                             <h2 className="text-white text-2xl font-black">مشاركة</h2>
                             <div className="w-0 h-0 border-t-[10px] border-t-transparent border-b-[10px] border-b-transparent border-r-[15px] border-r-blue-500"></div>
                         </div>
-                        <p className="text-gray-400 text-center font-bold text-sm">اضغط على رابط المتجر للمشاركة.</p>
+                        <p className="text-gray-400 text-center font-bold text-sm">اضغط على رابط المنتج للمشاركة.</p>
                     </div>
 
                     {/* Options Grid */}
