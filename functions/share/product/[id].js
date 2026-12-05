@@ -77,7 +77,7 @@ export async function onRequestGet({ params, request }) {
         description,
         hasPrice ? `السعر: ${formattedPrice}` : '',
         product.code ? `رمز المنتج: ${product.code}` : ''
-    ].filter(Boolean).join(' | ');
+    ].filter(Boolean).join('\n');
     const safeName = escapeHtml(name);
     const safeDescription = escapeHtml(shareDescription);
     const safeImage = escapeHtml(image);

@@ -8,7 +8,7 @@ const ShareModal = ({ isOpen, onClose, product }) => {
     if (!isOpen) return null;
 
     const productUrl = product?.id
-        ? `${window.location.origin}/share/product/${encodeURIComponent(product.id)}?currency=${activeCurrency}&v=3`
+        ? `${window.location.origin}/share/product/${encodeURIComponent(product.id)}?currency=${activeCurrency}&v=4`
         : window.location.href;
 
     const copyProductLink = async () => {
