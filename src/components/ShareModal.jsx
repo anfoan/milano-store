@@ -1,9 +1,56 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Image as ImageIcon, FileText, Link2, Share2 } from 'lucide-react';
+import { useCurrency } from '../context/CurrencyContext';
 
 const ShareModal = ({ isOpen, onClose, product }) => {
+    const { formatPrice } = useCurrency();
     if (!isOpen) return null;
+
+    const productName = product?.name || 'منتج ميلانو';
+    const productUrl = window.location.href;
+    const productPrice = Number(product?.priceAfterDiscount && product.priceAfterDiscount < product.price
+        ? product.priceAfterDiscount
+        : product?.price || 0);
+    const formattedPrice = formatPrice(productPrice);
+    const description = String(product?.description || product?.details || '')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const shareText = [
+        productName,
+        description,
+        `السعر: ${formattedPrice}`
+    ].filter(Boolean).join('\n');
+
+    const copyShareText = async () => {
+        try {
+            await navigator.clipboard.writeText(`${shareText}\n${productUrl}`);
+            alert('تم نسخ بيانات المنتج!');
+        } catch {
+            alert('تعذر نسخ بيانات المنتج.');
+        }
+    };
+
+    const shareProductImage = async () => {
+        if (!product?.mainImage) return;
+        try {
+            const response = await fetch(product.mainImage, { mode: 'cors' });
+            if (!response.ok) throw new Error('Unable to load product image');
+            const blob = await response.blob();
+            const extension = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'jpg';
+            const file = new File([blob], `${productName.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 48) || 'milano-product'}.${extension}`, { type: blob.type || 'image/jpeg' });
+            const shareData = { files: [file], title: productName, text: shareText, url: productUrl };
+            if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+                await navigator.share(shareData);
+                return;
+            }
+        } catch (error) {
+            if (error?.name === 'AbortError') return;
+            console.warn('Product image sharing unavailable:', error);
+        }
+        window.open(product.mainImage, '_blank', 'noopener,noreferrer');
+    };
 
     const shareOptions = [
         {
@@ -11,38 +58,34 @@ const ShareModal = ({ isOpen, onClose, product }) => {
             subtitle: `عدد الصور: ${[product?.mainImage, ...(product?.gallery || [])].filter(Boolean).length}`,
             badge: `${[product?.mainImage, ...(product?.gallery || [])].filter(Boolean).length}`,
             icon: <ImageIcon className="w-6 h-6" />,
-            onClick: () => {
-                if (product?.mainImage) {
-                    window.open(product.mainImage, '_blank');
-                }
-            }
+            onClick: shareProductImage
         },
         {
             title: "مشاركة النص",
             subtitle: "مشاركة وصف المنتج",
             icon: <FileText className="w-6 h-6" />,
-            onClick: () => {
-                const text = `${product?.name || 'منتج ميلانو'}\nالسعر: ${product?.price || ''} YER\n${window.location.href}`;
+            onClick: async () => {
                 if (navigator.share) {
-                    navigator.share({ text }).catch(() => { });
-                } else {
-                    navigator.clipboard.writeText(text);
-                    alert("تم نسخ الوصف!");
-                }
+                    try {
+                        await navigator.share({ title: productName, text: shareText, url: productUrl });
+                    } catch (error) {
+                        if (error?.name !== 'AbortError') await copyShareText();
+                    }
+                } else await copyShareText();
             }
         },
         {
             title: "رابط المنتج",
             subtitle: "مشاركة أو نسخ الرابط",
             icon: <Link2 className="w-6 h-6" />,
-            onClick: () => {
-                const url = window.location.href;
+            onClick: async () => {
                 if (navigator.share) {
-                    navigator.share({ url }).catch(() => { });
-                } else {
-                    navigator.clipboard.writeText(url);
-                    alert("تم نسخ الرابط!");
-                }
+                    try {
+                        await navigator.share({ title: productName, text: shareText, url: productUrl });
+                    } catch (error) {
+                        if (error?.name !== 'AbortError') await copyShareText();
+                    }
+                } else await copyShareText();
             }
         }
     ];
