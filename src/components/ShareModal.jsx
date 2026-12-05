@@ -4,11 +4,13 @@ import { X, Link2 } from 'lucide-react';
 import { useCurrency } from '../context/CurrencyContext';
 
 const ShareModal = ({ isOpen, onClose, product }) => {
-    const { formatPrice } = useCurrency();
+    const { formatPrice, activeCurrency } = useCurrency();
     if (!isOpen) return null;
 
     const productName = product?.name || 'منتج ميلانو';
-    const productUrl = window.location.href;
+    const productUrl = product?.id
+        ? `${window.location.origin}/share/product/${encodeURIComponent(product.id)}?currency=${activeCurrency}`
+        : window.location.href;
     const productPrice = Number(product?.priceAfterDiscount && product.priceAfterDiscount < product.price
         ? product.priceAfterDiscount
         : product?.price || 0);
