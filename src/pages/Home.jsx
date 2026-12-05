@@ -1020,14 +1020,14 @@ const Home = ({ isActive = true }) => {
                                 {/* Discount Box - Horizontal phrase */}
                                 <div className="flex items-center justify-center bg-white/10 backdrop-blur-md px-6 py-2 rounded-[24px] border border-white/20 min-w-fit shadow-inner">
                                     <span className="text-xl md:text-3xl font-black text-white drop-shadow-md">
-                                        {language === 'ar' ? `خصومات تصل إلى ${maxDiscount}%🛍️` : `Discounts up to ${maxDiscount}%`}
+                                        {language === 'ar' ? `خصومات تصل إلى ${maxDiscount}%🔥` : `Discounts up to ${maxDiscount}%`}
                                     </span>
                                 </div>
 
                                 {/* Text & Button Content */}
                                 <div className="text-center md:text-right flex-1 flex flex-col items-center md:items-start">
                                     <h2 className="text-xl md:text-3xl font-black mb-0.5 leading-tight flex items-center justify-center md:justify-start">
-                                        {language === 'ar' ? 'عروض خاصة لاتفوت 🔥' : "Special offers you can't miss!"}
+                                        {language === 'ar' ? 'عروض خاصة لاتفوت 🛍️' : "Special offers you can't miss!"}
                                     </h2>
                                     <p className="text-pink-100 font-bold text-[13px] md:text-base mb-1.5 text-center md:text-right leading-relaxed">
                                         {language === 'ar' ? 'استفد من تخفيضاتنا المميزة واغتنم فرصة التوفير.' : 'Enjoy our special discounts and save more.'}
