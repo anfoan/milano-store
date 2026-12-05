@@ -1,4 +1,4 @@
-const FIRESTORE_PROJECT = 'milano-store-53d33';
+const FIRESTORE_PROJECT = 'milano-anfoan-store-2026';
 const APP_NAME = 'متجر ميلانو';
 
 const escapeHtml = (value = '') => String(value)
@@ -70,9 +70,14 @@ export async function onRequestGet({ params, request }) {
     const price = product.priceAfterDiscount && Number(product.priceAfterDiscount) < Number(product.price)
         ? product.priceAfterDiscount
         : product.price;
-    const formattedPrice = formatPrice(price, currency);
+    const hasPrice = price !== undefined && price !== null && price !== '' && Number.isFinite(Number(price));
+    const formattedPrice = hasPrice ? formatPrice(price, currency) : '';
     const image = product.mainImage || product.image || `${appOrigin}/logo.jpg`;
-    const shareDescription = [description, `السعر: ${formattedPrice}`].filter(Boolean).join(' | ');
+    const shareDescription = [
+        description,
+        hasPrice ? `السعر: ${formattedPrice}` : '',
+        product.code ? `رمز المنتج: ${product.code}` : ''
+    ].filter(Boolean).join(' | ');
     const safeName = escapeHtml(name);
     const safeDescription = escapeHtml(shareDescription);
     const safeImage = escapeHtml(image);
