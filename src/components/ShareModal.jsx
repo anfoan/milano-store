@@ -22,10 +22,24 @@ const ShareModal = ({ isOpen, onClose, product }) => {
         description,
         `السعر: ${formattedPrice}`
     ].filter(Boolean).join('\n');
+    const sharePayloadText = `${shareText}\n${productUrl}`;
 
     const copyShareText = async () => {
         try {
-            await navigator.clipboard.writeText(`${shareText}\n${productUrl}`);
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(sharePayloadText);
+            } else {
+                const textarea = document.createElement('textarea');
+                textarea.value = sharePayloadText;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                const copied = document.execCommand('copy');
+                textarea.remove();
+                if (!copied) throw new Error('Copy command failed');
+            }
             alert('تم نسخ بيانات المنتج!');
         } catch {
             alert('تعذر نسخ بيانات المنتج.');
@@ -67,7 +81,7 @@ const ShareModal = ({ isOpen, onClose, product }) => {
             onClick: async () => {
                 if (navigator.share) {
                     try {
-                        await navigator.share({ title: productName, text: shareText, url: productUrl });
+                        await navigator.share({ title: productName, text: sharePayloadText, url: productUrl });
                     } catch (error) {
                         if (error?.name !== 'AbortError') await copyShareText();
                     }
@@ -81,7 +95,7 @@ const ShareModal = ({ isOpen, onClose, product }) => {
             onClick: async () => {
                 if (navigator.share) {
                     try {
-                        await navigator.share({ title: productName, text: shareText, url: productUrl });
+                        await navigator.share({ title: productName, text: sharePayloadText, url: productUrl });
                     } catch (error) {
                         if (error?.name !== 'AbortError') await copyShareText();
                     }
