@@ -1020,7 +1020,7 @@ const Home = ({ isActive = true }) => {
                                 {/* Discount Box - Horizontal phrase */}
                                 <div className="flex items-center justify-center bg-white/10 backdrop-blur-md px-6 py-2 rounded-[24px] border border-white/20 min-w-fit shadow-inner">
                                     <span className="text-xl md:text-3xl font-black text-white drop-shadow-md">
-                                        {language === 'ar' ? `خصومات تصل إلى ${maxDiscount}%` : `Discounts up to ${maxDiscount}%`}
+                                        {language === 'ar' ? `خصومات تصل إلى ${maxDiscount}%🛍️` : `Discounts up to ${maxDiscount}%`}
                                     </span>
                                 </div>
 
