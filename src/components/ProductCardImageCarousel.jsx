@@ -62,6 +62,7 @@ const ProductCardImageCarousel = ({
     const nextImage = hasMultipleImages ? getImageUrl(images[(activeIndex + 1) % images.length]) : activeImage;
     const transitionClass = isTransitioning ? 'transition-transform duration-500 ease-in-out' : 'transition-none';
     const imageBottom = hasMultipleImages ? '24px' : '0';
+    const imageHeight = hasMultipleImages ? 'calc(100% - 24px)' : '100%';
 
     return (
         <div className="absolute inset-0 overflow-hidden">
@@ -69,7 +70,7 @@ const ProductCardImageCarousel = ({
                 src={activeImage}
                 alt={alt}
                 className={`${imageClassName} ${transitionClass} ${className}`}
-                style={{ bottom: imageBottom, transform: isTransitioning ? 'translateX(-100%)' : 'translateX(0)' }}
+                style={{ bottom: imageBottom, height: imageHeight, transform: isTransitioning ? 'translateX(-100%)' : 'translateX(0)' }}
                 draggable="false"
                 loading={loading}
                 fetchPriority={fetchPriority}
@@ -82,7 +83,7 @@ const ProductCardImageCarousel = ({
                     alt=""
                     aria-hidden="true"
                     className={`${imageClassName} ${transitionClass} ${className}`}
-                    style={{ bottom: imageBottom, transform: isTransitioning ? 'translateX(0)' : 'translateX(100%)' }}
+                    style={{ bottom: imageBottom, height: imageHeight, transform: isTransitioning ? 'translateX(0)' : 'translateX(100%)' }}
                     draggable="false"
                     loading="eager"
                     fetchPriority="auto"
