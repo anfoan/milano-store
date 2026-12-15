@@ -61,6 +61,7 @@ const ProductCardImageCarousel = ({
     const activeImage = getImageUrl(images[activeIndex]);
     const nextImage = hasMultipleImages ? getImageUrl(images[(activeIndex + 1) % images.length]) : activeImage;
     const transitionClass = isTransitioning ? 'transition-transform duration-500 ease-in-out' : 'transition-none';
+    const imageBottom = hasMultipleImages ? '24px' : '0';
 
     return (
         <div className="absolute inset-0 overflow-hidden">
@@ -68,7 +69,7 @@ const ProductCardImageCarousel = ({
                 src={activeImage}
                 alt={alt}
                 className={`${imageClassName} ${transitionClass} ${className}`}
-                style={{ transform: isTransitioning ? 'translateX(-100%)' : 'translateX(0)' }}
+                style={{ bottom: imageBottom, transform: isTransitioning ? 'translateX(-100%)' : 'translateX(0)' }}
                 draggable="false"
                 loading={loading}
                 fetchPriority={fetchPriority}
@@ -81,7 +82,7 @@ const ProductCardImageCarousel = ({
                     alt=""
                     aria-hidden="true"
                     className={`${imageClassName} ${transitionClass} ${className}`}
-                    style={{ transform: isTransitioning ? 'translateX(0)' : 'translateX(100%)' }}
+                    style={{ bottom: imageBottom, transform: isTransitioning ? 'translateX(0)' : 'translateX(100%)' }}
                     draggable="false"
                     loading="eager"
                     fetchPriority="auto"
@@ -90,7 +91,7 @@ const ProductCardImageCarousel = ({
                 />
             )}
             {hasMultipleImages && (
-                <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/15 px-1.5 py-1" aria-label="صور المنتج">
+                <div className="absolute bottom-1 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full px-1.5 py-1" aria-label="صور المنتج">
                     {images.map((image, index) => (
                         <span
                             key={`${image}-${index}`}
