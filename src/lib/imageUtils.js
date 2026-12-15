@@ -1,6 +1,6 @@
 export const optimizeProductImage = (url, width, quality = 90, version) => {
     if (!url || typeof url !== 'string') return url;
-    const effectiveQuality = Math.max(100, Number(quality) || 100);
+    const effectiveQuality = Math.min(100, Math.max(40, Number(quality) || 85));
     try {
         const parsed = new URL(url, window.location.href);
         if (parsed.hostname.includes('res.cloudinary.com') && parsed.pathname.includes('/upload/')) {
