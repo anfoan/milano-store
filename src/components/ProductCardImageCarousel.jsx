@@ -61,42 +61,42 @@ const ProductCardImageCarousel = ({
     const activeImage = getImageUrl(images[activeIndex]);
     const nextImage = hasMultipleImages ? getImageUrl(images[(activeIndex + 1) % images.length]) : activeImage;
     const transitionClass = isTransitioning ? 'transition-transform duration-500 ease-in-out' : 'transition-none';
-    const imageBottom = hasMultipleImages ? '24px' : '0';
-    const imageHeight = hasMultipleImages ? 'calc(100% - 24px)' : '100%';
 
     return (
-        <div className="absolute inset-0 overflow-hidden">
-            <img
-                src={activeImage}
-                alt={alt}
-                className={`${imageClassName} ${transitionClass} ${className}`}
-                style={{ bottom: imageBottom, height: imageHeight, transform: isTransitioning ? 'translateX(-100%)' : 'translateX(0)' }}
-                draggable="false"
-                loading={loading}
-                fetchPriority={fetchPriority}
-                decoding={decoding}
-                onError={() => setHasError(true)}
-            />
-            {hasMultipleImages && (
+        <div className="absolute inset-0 flex min-h-0 flex-col overflow-hidden">
+            <div className="relative min-h-0 flex-1 overflow-hidden">
                 <img
-                    src={nextImage}
-                    alt=""
-                    aria-hidden="true"
+                    src={activeImage}
+                    alt={alt}
                     className={`${imageClassName} ${transitionClass} ${className}`}
-                    style={{ bottom: imageBottom, height: imageHeight, transform: isTransitioning ? 'translateX(0)' : 'translateX(100%)' }}
+                    style={{ transform: isTransitioning ? 'translateX(-100%)' : 'translateX(0)' }}
                     draggable="false"
-                    loading="eager"
-                    fetchPriority="auto"
-                    decoding="async"
+                    loading={loading}
+                    fetchPriority={fetchPriority}
+                    decoding={decoding}
                     onError={() => setHasError(true)}
                 />
-            )}
+                {hasMultipleImages && (
+                    <img
+                        src={nextImage}
+                        alt=""
+                        aria-hidden="true"
+                        className={`${imageClassName} ${transitionClass} ${className}`}
+                        style={{ transform: isTransitioning ? 'translateX(0)' : 'translateX(100%)' }}
+                        draggable="false"
+                        loading="eager"
+                        fetchPriority="auto"
+                        decoding="async"
+                        onError={() => setHasError(true)}
+                    />
+                )}
+            </div>
             {hasMultipleImages && (
-                <div className="absolute bottom-1 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full px-1.5 py-1" aria-label="صور المنتج">
+                <div className="flex h-6 shrink-0 items-center justify-center gap-1" aria-label="صور المنتج">
                     {images.map((image, index) => (
                         <span
                             key={`${image}-${index}`}
-                            className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${index === activeIndex ? 'bg-[#ce2b37]' : 'bg-gray-300/90'}`}
+                            className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${index === activeIndex ? 'bg-[#ce2b37]' : 'bg-gray-300'}`}
                         />
                     ))}
                 </div>
