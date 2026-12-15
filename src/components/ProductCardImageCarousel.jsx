@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ShoppingBag } from 'lucide-react';
 
 const ProductCardImageCarousel = ({
@@ -10,7 +10,7 @@ const ProductCardImageCarousel = ({
     loading = 'lazy',
     fetchPriority = 'auto',
     decoding = 'async',
-    interval = 1000,
+    interval = 4000,
     showFallback = false,
 }) => {
     const images = useMemo(() => {
@@ -18,36 +18,31 @@ const ProductCardImageCarousel = ({
         return candidates.filter((url, index) => candidates.indexOf(url) === index);
     }, [product?.mainImage, product?.gallery]);
     const [activeIndex, setActiveIndex] = useState(0);
-    const [isEntering, setIsEntering] = useState(false);
+    const [isTransitioning, setIsTransitioning] = useState(false);
     const [hasError, setHasError] = useState(false);
-    const hasMounted = useRef(false);
 
     useEffect(() => {
         setActiveIndex(0);
-        setIsEntering(false);
+        setIsTransitioning(false);
         setHasError(false);
     }, [product?.id, images.length]);
 
     useEffect(() => {
-        if (!hasMounted.current) {
-            hasMounted.current = true;
-            return undefined;
-        }
         if (images.length < 2) return undefined;
 
-        setIsEntering(true);
-        const frame = window.requestAnimationFrame(() => setIsEntering(false));
-        return () => window.cancelAnimationFrame(frame);
-    }, [activeIndex, images.length]);
-
-    useEffect(() => {
-        if (images.length < 2) return undefined;
-
+        let finishTimer;
         const timer = window.setInterval(() => {
-            setActiveIndex((current) => (current + 1) % images.length);
+            setIsTransitioning(true);
+            finishTimer = window.setTimeout(() => {
+                setActiveIndex((current) => (current + 1) % images.length);
+                setIsTransitioning(false);
+            }, 550);
         }, interval);
 
-        return () => window.clearInterval(timer);
+        return () => {
+            window.clearInterval(timer);
+            window.clearTimeout(finishTimer);
+        };
     }, [images.length, interval]);
 
     useEffect(() => {
@@ -62,23 +57,37 @@ const ProductCardImageCarousel = ({
         return <div className="flex h-full w-full items-center justify-center rounded-lg bg-gray-100 text-gray-400"><ShoppingBag size={24} /></div>;
     }
 
-    const activeImage = getImageUrl(images[activeIndex]);
     const hasMultipleImages = images.length > 1;
+    const activeImage = getImageUrl(images[activeIndex]);
+    const nextImage = hasMultipleImages ? getImageUrl(images[(activeIndex + 1) % images.length]) : activeImage;
+    const transitionClass = isTransitioning ? 'transition-transform duration-500 ease-in-out' : 'transition-none';
 
     return (
-        <div className="absolute inset-0">
+        <div className="absolute inset-0 overflow-hidden">
             <img
-                key={`${activeImage}-${activeIndex}`}
                 src={activeImage}
                 alt={alt}
-                className={`${imageClassName} transition-transform duration-500 ease-out ${className}`}
-                style={hasMultipleImages ? { transform: `translateX(${isEntering ? '100%' : '0'})` } : undefined}
+                className={`${imageClassName} ${transitionClass} ${className}`}
+                style={{ transform: isTransitioning ? 'translateX(-100%)' : 'translateX(0)' }}
                 draggable="false"
                 loading={loading}
                 fetchPriority={fetchPriority}
                 decoding={decoding}
                 onError={() => setHasError(true)}
             />
+            {hasMultipleImages && (
+                <img
+                    src={nextImage}
+                    alt=""
+                    aria-hidden="true"
+                    className={`${imageClassName} ${transitionClass} ${className}`}
+                    style={{ transform: isTransitioning ? 'translateX(0)' : 'translateX(100%)' }}
+                    draggable="false"
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => setHasError(true)}
+                />
+            )}
             {hasMultipleImages && (
                 <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/15 px-1.5 py-1" aria-label="صور المنتج">
                     {images.map((image, index) => (
