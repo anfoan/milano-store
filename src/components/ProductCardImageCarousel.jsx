@@ -83,7 +83,8 @@ const ProductCardImageCarousel = ({
                     className={`${imageClassName} ${transitionClass} ${className}`}
                     style={{ transform: isTransitioning ? 'translateX(0)' : 'translateX(100%)' }}
                     draggable="false"
-                    loading="lazy"
+                    loading="eager"
+                    fetchPriority="auto"
                     decoding="async"
                     onError={() => setHasError(true)}
                 />
