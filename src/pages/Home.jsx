@@ -1144,14 +1144,12 @@ const Home = ({ isActive = true }) => {
                                                     <div className="bg-gray-50 dark:bg-[#1a1d23] rounded-[20px] md:rounded-[28px] overflow-hidden border border-gray-100 dark:border-white/5 relative z-10 flex-1 flex flex-col">
                                                         {/* Image Container */}
                                                         <div className="relative aspect-square w-full bg-gray-200 dark:bg-[#2b2d31]">
-                                                            <img
-                                                                src={optimizeImageUrl(product.mainImage || "https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=500", 560, product.updatedAt?.toMillis?.() || product.updatedAt?.seconds || product.updatedAt?._seconds)}
+                                                            <ProductCardImageCarousel
+                                                                product={product}
+                                                                getImageUrl={(url) => optimizeImageUrl(url, 560, product.updatedAt?.toMillis?.() || product.updatedAt?.seconds || product.updatedAt?._seconds)}
                                                                 alt={product.name}
-                                                                className="absolute inset-0 w-full h-full object-cover"
-                                                                draggable="false"
-                                                                loading={catIdx === 0 && productIndex < 2 ? "eager" : "lazy"}
-                                                                fetchPriority={catIdx === 0 && productIndex === 0 ? "high" : "auto"}
-                                                                decoding="async"
+                                                                loading={catIdx === 0 && productIndex < 2 ? 'eager' : 'lazy'}
+                                                                fetchPriority={catIdx === 0 && productIndex === 0 ? 'high' : 'auto'}
                                                             />
 
                                                             {/* Discount Badge */}
