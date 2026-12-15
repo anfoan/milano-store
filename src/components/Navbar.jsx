@@ -378,6 +378,14 @@ const Navbar = ({ onCategoryDrawerChange }) => {
                                                     )}
                                                 </div>
                                             </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsSearchOpen(false)}
+                                                aria-label={language === 'ar' ? 'إغلاق البحث' : 'Close search'}
+                                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-500 text-white shadow-sm transition-colors hover:bg-red-600 active:scale-95"
+                                            >
+                                                <X size={20} strokeWidth={2.5} />
+                                            </button>
                                         </div>
                                     </div>
 
