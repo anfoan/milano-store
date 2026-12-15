@@ -1143,11 +1143,12 @@ const Home = ({ isActive = true }) => {
                                                     {/* Upper Block: Image & Title */}
                                                     <div className="bg-gray-50 dark:bg-[#1a1d23] rounded-[20px] md:rounded-[28px] overflow-hidden border border-gray-100 dark:border-white/5 relative z-10 flex-1 flex flex-col">
                                                         {/* Image Container */}
-                                                        <div className="relative aspect-square w-full bg-gray-200 dark:bg-[#2b2d31]">
+                                                        <div className="relative w-full bg-gray-200 dark:bg-[#2b2d31]">
                                                             <ProductCardImageCarousel
                                                                 product={product}
                                                                 getImageUrl={(url) => optimizeImageUrl(url, 560, product.updatedAt?.toMillis?.() || product.updatedAt?.seconds || product.updatedAt?._seconds)}
                                                                 alt={product.name}
+                                                                inline
                                                                 loading={catIdx === 0 && productIndex < 2 ? 'eager' : 'lazy'}
                                                                 fetchPriority={catIdx === 0 && productIndex === 0 ? 'high' : 'auto'}
                                                             />

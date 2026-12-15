@@ -132,11 +132,12 @@ const CategoryPage = () => {
                                 {/* Upper Block: Image & Title */}
                                 <div className="bg-gray-50 dark:bg-[#1a1d23] rounded-[20px] md:rounded-[28px] overflow-hidden border border-gray-100 dark:border-white/5 relative z-10 flex-1 flex flex-col">
                                     {/* Image Container */}
-                                    <div className="relative aspect-square w-full bg-gray-200 dark:bg-[#2b2d31]">
+                                    <div className="relative w-full bg-gray-200 dark:bg-[#2b2d31]">
                                         <ProductCardImageCarousel
                                             product={product}
                                             getImageUrl={optimizeCategoryImage}
                                             alt={product.name}
+                                            inline
                                             loading={productIndex < 6 ? 'eager' : 'lazy'}
                                             fetchPriority={productIndex < 2 ? 'high' : 'auto'}
                                         />

@@ -12,6 +12,7 @@ const ProductCardImageCarousel = ({
     decoding = 'async',
     interval = 4000,
     showFallback = false,
+    inline = false,
 }) => {
     const images = useMemo(() => {
         const candidates = [product?.mainImage, ...(product?.gallery || [])].filter(Boolean);
@@ -63,8 +64,8 @@ const ProductCardImageCarousel = ({
     const transitionClass = isTransitioning ? 'transition-transform duration-500 ease-in-out' : 'transition-none';
 
     return (
-        <div className="absolute inset-0 flex min-h-0 flex-col overflow-hidden">
-            <div className="relative min-h-0 flex-1 overflow-hidden">
+        <div className={inline ? 'relative flex w-full flex-col' : 'absolute inset-0 flex min-h-0 flex-col overflow-hidden'}>
+            <div className={inline ? 'relative aspect-square w-full overflow-hidden' : 'relative min-h-0 flex-1 overflow-hidden'}>
                 <img
                     src={activeImage}
                     alt={alt}
@@ -92,7 +93,7 @@ const ProductCardImageCarousel = ({
                 )}
             </div>
             {hasMultipleImages && (
-                <div className="flex h-6 shrink-0 items-center justify-center gap-1" aria-label="صور المنتج">
+                <div className="flex h-6 shrink-0 items-center justify-center gap-1 bg-gray-50 dark:bg-[#1a1d23]" aria-label="صور المنتج">
                     {images.map((image, index) => (
                         <span
                             key={`${image}-${index}`}
