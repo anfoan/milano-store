@@ -7,8 +7,8 @@ import { collection, query, getDocs, where, onSnapshot } from 'firebase/firestor
 import { useSettings } from '../hooks/useSettings';
 import { useLanguage } from '../context/LanguageContext';
 import { useCurrency } from '../context/CurrencyContext';
-import ImageWithFallback from '../components/ImageWithFallback';
-import { preloadProductImage } from '../lib/imageUtils';
+import ProductCardImageCarousel from '../components/ProductCardImageCarousel';
+import { optimizeProductImage, preloadProductImage } from '../lib/imageUtils';
 
 const OffersPage = () => {
     const [products, setProducts] = useState([]);
@@ -127,13 +127,13 @@ const OffersPage = () => {
                                 {/* Upper Block: Image & Title */}
                                 <div className="bg-gray-50 dark:bg-[#1a1d23] rounded-[24px] md:rounded-[28px] overflow-hidden border border-gray-100 dark:border-white/5 relative z-10 flex-1 flex flex-col">
                                     <div className="relative aspect-square w-full bg-gray-200 dark:bg-[#2b2d31]">
-                                        <ImageWithFallback
-                                            src={product.mainImage}
+                                        <ProductCardImageCarousel
+                                            product={product}
+                                            getImageUrl={(url) => optimizeProductImage(url, 900, 90)}
                                             alt={product.name}
-                                            loading={productIndex < 6 ? "eager" : "lazy"}
-                                            fetchPriority={productIndex < 2 ? "high" : "auto"}
-                                            decoding="async"
-                                            className="absolute inset-0 w-full h-full object-cover"
+                                            loading={productIndex < 6 ? 'eager' : 'lazy'}
+                                            fetchPriority={productIndex < 2 ? 'high' : 'auto'}
+                                            showFallback
                                         />
 
                                         {/* Discount Badge - Left Side */}

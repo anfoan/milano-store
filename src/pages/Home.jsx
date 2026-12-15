@@ -9,6 +9,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { getLocalizedCurrency } from '../lib/currencyUtils';
 import DraggableScrollContainer from '../components/DraggableScrollContainer';
+import ProductCardImageCarousel from '../components/ProductCardImageCarousel';
 import { preloadProductImage } from '../lib/imageUtils';
 import { getCustomerWalletId } from '../lib/wallet';
 import { getCustomerStorage } from '../lib/customerStorage';
@@ -126,34 +127,13 @@ const HangingRackSection = ({ category, products, formatPrice, language }) => {
                             </div>
                             <div className="relative -mt-1 h-44 w-full overflow-visible md:h-56">
                                 <div className="absolute left-1/2 top-2 h-full w-full -translate-x-1/2 overflow-hidden">
-                                    {(() => {
-                                        const frontImage = product.mainImage || product.gallery?.[0];
-                                        const alternateImage = product.gallery?.length > 1
-                                            ? product.gallery[product.gallery.length - 1]
-                                            : frontImage;
-                                        const imageVersion = product.updatedAt?.toMillis?.() || product.updatedAt?.seconds || product.updatedAt?._seconds;
-                                        return (
-                                            <>
-                                                <img
-                                                    src={optimizeImageUrl(alternateImage, 360, imageVersion)}
-                                                    alt=""
-                                                    aria-hidden="true"
-                                                    className={`absolute inset-0 h-full w-full object-contain drop-shadow-md transition-opacity duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${isActive ? 'opacity-0' : 'opacity-100'}`}
-                                                    draggable="false"
-                                                    loading={productIndex < 2 ? "eager" : "lazy"}
-                                                    decoding="async"
-                                                />
-                                                <img
-                                                    src={optimizeImageUrl(frontImage, 360, imageVersion)}
-                                                    alt={product.name || 'Product'}
-                                                    className={`absolute inset-0 h-full w-full object-contain drop-shadow-md transition-opacity duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${isActive ? 'opacity-100 drop-shadow-xl' : 'opacity-0'}`}
-                                                    draggable="false"
-                                                    loading={productIndex < 2 ? "eager" : "lazy"}
-                                                    decoding="async"
-                                                />
-                                            </>
-                                        );
-                                    })()}
+                                    <ProductCardImageCarousel
+                                        product={product}
+                                        getImageUrl={(url) => optimizeImageUrl(url, 360, product.updatedAt?.toMillis?.() || product.updatedAt?.seconds || product.updatedAt?._seconds)}
+                                        alt={product.name || 'Product'}
+                                        imageClassName="absolute inset-0 h-full w-full object-contain drop-shadow-md"
+                                        loading={productIndex < 2 ? 'eager' : 'lazy'}
+                                    />
                                 </div>
                                 <span className="absolute left-1/2 top-0 z-20 -translate-x-1/2 -rotate-6 whitespace-nowrap rounded-sm bg-white px-1.5 py-0.5 text-[9px] font-black text-gray-800 shadow-md dark:bg-gray-100">
                                     {formatPrice(price)}
