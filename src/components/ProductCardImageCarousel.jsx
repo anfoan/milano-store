@@ -92,16 +92,6 @@ const ProductCardImageCarousel = ({
                     />
                 )}
             </div>
-            {hasMultipleImages && (
-                <div className="flex h-6 shrink-0 items-center justify-center gap-1 bg-gray-50 dark:bg-[#1a1d23]" aria-label="صور المنتج">
-                    {images.map((image, index) => (
-                        <span
-                            key={`${image}-${index}`}
-                            className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${index === activeIndex ? 'bg-[#ce2b37]' : 'bg-gray-300'}`}
-                        />
-                    ))}
-                </div>
-            )}
         </div>
     );
 };
