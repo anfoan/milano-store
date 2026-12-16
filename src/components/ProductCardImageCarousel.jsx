@@ -21,11 +21,13 @@ const ProductCardImageCarousel = ({
     const [activeIndex, setActiveIndex] = useState(0);
     const [isTransitioning, setIsTransitioning] = useState(false);
     const [hasError, setHasError] = useState(false);
+    const [nextImageReady, setNextImageReady] = useState(images.length < 2);
 
     useEffect(() => {
         setActiveIndex(0);
         setIsTransitioning(false);
         setHasError(false);
+        setNextImageReady(images.length < 2);
     }, [product?.id, images.length]);
 
     useEffect(() => {
@@ -33,6 +35,7 @@ const ProductCardImageCarousel = ({
 
         let finishTimer;
         const timer = window.setInterval(() => {
+            if (!nextImageReady) return;
             setIsTransitioning(true);
             finishTimer = window.setTimeout(() => {
                 setActiveIndex((current) => (current + 1) % images.length);
@@ -44,11 +47,13 @@ const ProductCardImageCarousel = ({
             window.clearInterval(timer);
             window.clearTimeout(finishTimer);
         };
-    }, [images.length, interval]);
+    }, [images.length, interval, nextImageReady]);
 
     useEffect(() => {
         if (images.length < 2) return;
+        setNextImageReady(false);
         const nextImage = new Image();
+        nextImage.onload = () => setNextImageReady(true);
         nextImage.src = getImageUrl(images[(activeIndex + 1) % images.length]);
     }, [activeIndex, getImageUrl, images]);
 
@@ -88,6 +93,7 @@ const ProductCardImageCarousel = ({
                         loading="eager"
                         fetchPriority="auto"
                         decoding="async"
+                        onLoad={() => setNextImageReady(true)}
                         onError={() => setHasError(true)}
                     />
                 )}
