@@ -221,6 +221,7 @@ const Home = ({ isActive = true }) => {
     const [trackingChecking, setTrackingChecking] = useState(false);
     const [newArrivalsOpen, setNewArrivalsOpen] = useState(false);
     const [newArrivalIndex, setNewArrivalIndex] = useState(0);
+    const [newArrivalImageReady, setNewArrivalImageReady] = useState(false);
     const selectedVideoElementRef = useRef(null);
     const selectedVideoContainerRef = useRef(null);
     const [categories, setCategories] = useState(() => {
@@ -278,9 +279,26 @@ const Home = ({ isActive = true }) => {
         if (!newArrivalsShownForPageLoad && products.length > 0 && newArrivalSlides.length > 0) {
             newArrivalsShownForPageLoad = true;
             setNewArrivalIndex(0);
+            setNewArrivalImageReady(false);
             setNewArrivalsOpen(true);
         }
     }, [products.length]);
+
+    useEffect(() => {
+        if (!newArrivalsOpen || !newArrivalSlides.length) return undefined;
+        setNewArrivalImageReady(false);
+        const image = new Image();
+        let cancelled = false;
+        const markReady = () => { if (!cancelled) setNewArrivalImageReady(true); };
+        image.onload = markReady;
+        image.onerror = markReady;
+        image.src = optimizeImageUrl(
+            newArrivalSlides[newArrivalIndex]?.mainImage || newArrivalSlides[newArrivalIndex]?.gallery?.[0],
+            700,
+            newArrivalSlides[newArrivalIndex]?.updatedAt?.toMillis?.() || newArrivalSlides[newArrivalIndex]?.updatedAt?.seconds || newArrivalSlides[newArrivalIndex]?.updatedAt?._seconds
+        );
+        return () => { cancelled = true; image.onload = null; image.onerror = null; };
+    }, [newArrivalsOpen, newArrivalIndex, newArrivalSlides]);
 
     const closeNewArrivals = () => {
         setNewArrivalsOpen(false);
@@ -804,10 +822,16 @@ const Home = ({ isActive = true }) => {
                                     <img
                                     src={optimizeImageUrl(product.mainImage || product.gallery?.[0], 700, product.updatedAt?.toMillis?.() || product.updatedAt?.seconds || product.updatedAt?._seconds)}
                                     alt={product.name || 'منتج جديد'}
-                                    className="h-full w-full object-cover"
+                                    className={`h-full w-full object-cover transition-opacity duration-200 ${newArrivalImageReady ? 'opacity-100' : 'opacity-0'}`}
                                     draggable="false"
                                     loading={index === newArrivalIndex ? "eager" : "lazy"}
                                     decoding="async"
+                                    onLoad={() => setNewArrivalImageReady(true)}
+                                    onError={(event) => {
+                                        event.currentTarget.onerror = null;
+                                        event.currentTarget.src = '/nav-logo.png';
+                                        setNewArrivalImageReady(true);
+                                    }}
                                 />
                                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-4 pb-4 pt-12 text-right">
                                         <p className="text-sm font-black text-white sm:text-base">{product.name || 'منتج جديد'}</p>

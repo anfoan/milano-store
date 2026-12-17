@@ -21,12 +21,14 @@ const ProductCardImageCarousel = ({
     const [activeIndex, setActiveIndex] = useState(0);
     const [isTransitioning, setIsTransitioning] = useState(false);
     const [hasError, setHasError] = useState(false);
+    const [activeImageReady, setActiveImageReady] = useState(false);
     const [nextImageReady, setNextImageReady] = useState(images.length < 2);
 
     useEffect(() => {
         setActiveIndex(0);
         setIsTransitioning(false);
         setHasError(false);
+        setActiveImageReady(false);
         setNextImageReady(images.length < 2);
     }, [product?.id, images.length]);
 
@@ -74,13 +76,14 @@ const ProductCardImageCarousel = ({
                 <img
                     src={activeImage}
                     alt={alt}
-                    className={`${imageClassName} ${transitionClass} ${className}`}
+                    className={`${imageClassName} ${transitionClass} ${className} transition-opacity duration-200 ${activeImageReady ? 'opacity-100' : 'opacity-0'}`}
                     style={{ transform: isTransitioning ? 'translateX(-100%)' : 'translateX(0)' }}
                     draggable="false"
                     loading={loading}
                     fetchPriority={fetchPriority}
                     decoding={decoding}
-                    onError={() => setHasError(true)}
+                    onLoad={() => setActiveImageReady(true)}
+                    onError={() => { setHasError(true); setActiveImageReady(false); }}
                 />
                 {hasMultipleImages && (
                     <img
