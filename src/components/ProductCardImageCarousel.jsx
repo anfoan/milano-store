@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ShoppingBag } from 'lucide-react';
 
 const ProductCardImageCarousel = ({
@@ -23,6 +23,7 @@ const ProductCardImageCarousel = ({
     const [activeImageReady, setActiveImageReady] = useState(false);
     const [nextImageReady, setNextImageReady] = useState(images.length < 2);
     const imageSignature = images.join('|');
+    const activeImageRef = useRef(null);
 
     useEffect(() => {
         setActiveIndex(0);
@@ -64,8 +65,21 @@ const ProductCardImageCarousel = ({
         };
     }, [activeIndex, getImageUrl, images]);
 
+    const hasMultipleImages = images.length > 1;
+    const activeImage = images.length ? getImageUrl(images[activeIndex]) : '';
+    const nextImage = hasMultipleImages ? getImageUrl(images[(activeIndex + 1) % images.length]) : activeImage;
+    const transitionClass = isTransitioning ? 'transition-transform duration-500 ease-in-out' : 'transition-none';
+
+    useEffect(() => {
+        setActiveImageReady(false);
+        const image = activeImageRef.current;
+        if (image?.complete) {
+            setActiveImageReady(image.naturalWidth > 0);
+        }
+    }, [activeImage]);
+
     const fallback = (
-        <div className="flex h-full w-full items-center justify-center rounded-lg bg-gray-100 text-gray-400 dark:bg-gray-800">
+        <div className={`${inline ? 'relative aspect-square w-full' : 'h-full w-full'} flex items-center justify-center rounded-lg bg-gray-100 text-gray-400 dark:bg-gray-800`}>
             <ShoppingBag size={28} strokeWidth={1.8} />
         </div>
     );
@@ -74,15 +88,11 @@ const ProductCardImageCarousel = ({
 
     if (hasError) return fallback;
 
-    const hasMultipleImages = images.length > 1;
-    const activeImage = getImageUrl(images[activeIndex]);
-    const nextImage = hasMultipleImages ? getImageUrl(images[(activeIndex + 1) % images.length]) : activeImage;
-    const transitionClass = isTransitioning ? 'transition-transform duration-500 ease-in-out' : 'transition-none';
-
     return (
         <div className={inline ? 'relative flex w-full flex-col' : 'absolute inset-0 flex min-h-0 flex-col overflow-hidden'}>
             <div className={inline ? 'relative aspect-square w-full overflow-hidden' : 'relative min-h-0 flex-1 overflow-hidden'}>
                 <img
+                    ref={activeImageRef}
                     src={activeImage}
                     alt={alt}
                     className={`${imageClassName} ${transitionClass} ${className} transition-opacity duration-200 ${activeImageReady ? 'opacity-100' : 'opacity-0'}`}

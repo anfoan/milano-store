@@ -556,8 +556,7 @@ const Home = ({ isActive = true }) => {
                 product.category || '',
                 product.order ?? '',
                 product.mainImage || '',
-                product.gallery?.[0] || '',
-                product.gallery?.length || 0,
+                (product.gallery || []).join('|'),
                 product.price ?? '',
                 product.priceAfterDiscount ?? '',
                 getVersion(product.updatedAt)
