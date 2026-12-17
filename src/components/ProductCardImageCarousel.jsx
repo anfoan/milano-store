@@ -11,7 +11,6 @@ const ProductCardImageCarousel = ({
     fetchPriority = 'auto',
     decoding = 'async',
     interval = 4000,
-    showFallback = false,
     inline = false,
 }) => {
     const images = useMemo(() => {
@@ -23,6 +22,7 @@ const ProductCardImageCarousel = ({
     const [hasError, setHasError] = useState(false);
     const [activeImageReady, setActiveImageReady] = useState(false);
     const [nextImageReady, setNextImageReady] = useState(images.length < 2);
+    const imageSignature = images.join('|');
 
     useEffect(() => {
         setActiveIndex(0);
@@ -30,7 +30,7 @@ const ProductCardImageCarousel = ({
         setHasError(false);
         setActiveImageReady(false);
         setNextImageReady(images.length < 2);
-    }, [product?.id, images.length]);
+    }, [product?.id, imageSignature]);
 
     useEffect(() => {
         if (images.length < 2) return undefined;
@@ -56,14 +56,23 @@ const ProductCardImageCarousel = ({
         setNextImageReady(false);
         const nextImage = new Image();
         nextImage.onload = () => setNextImageReady(true);
+        nextImage.onerror = () => setNextImageReady(true);
         nextImage.src = getImageUrl(images[(activeIndex + 1) % images.length]);
+        return () => {
+            nextImage.onload = null;
+            nextImage.onerror = null;
+        };
     }, [activeIndex, getImageUrl, images]);
 
-    if (images.length === 0) return null;
+    const fallback = (
+        <div className="flex h-full w-full items-center justify-center rounded-lg bg-gray-100 text-gray-400 dark:bg-gray-800">
+            <ShoppingBag size={28} strokeWidth={1.8} />
+        </div>
+    );
 
-    if (hasError && showFallback) {
-        return <div className="flex h-full w-full items-center justify-center rounded-lg bg-gray-100 text-gray-400"><ShoppingBag size={24} /></div>;
-    }
+    if (images.length === 0) return fallback;
+
+    if (hasError) return fallback;
 
     const hasMultipleImages = images.length > 1;
     const activeImage = getImageUrl(images[activeIndex]);
