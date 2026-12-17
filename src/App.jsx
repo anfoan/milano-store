@@ -4,20 +4,20 @@ import Layout from './layouts/Layout';
 
 // Keep storefront routes in the main application tree so navigation does not
 // briefly replace a page with Suspense fallback while its chunk is fetched.
-import ProductDetail from './pages/ProductDetail';
-import Cart from './pages/Cart';
-import Contact from './pages/Contact';
-import Checkout from './pages/Checkout';
-import OrderConfirmation from './pages/OrderConfirmation';
-import Reviews from './pages/Reviews';
-import Info from './pages/Info';
-import UserProfile from './pages/UserProfile';
-import Account from './pages/Account';
-import CustomerChat from './pages/CustomerChat';
-import RateOrder from './pages/RateOrder';
-import OrderTracking from './pages/OrderTracking';
-import OffersPage from './pages/OffersPage';
-import CustomerWallet from './pages/CustomerWallet';
+const ProductDetail = lazy(() => import('./pages/ProductDetail'));
+const Cart = lazy(() => import('./pages/Cart'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Checkout = lazy(() => import('./pages/Checkout'));
+const OrderConfirmation = lazy(() => import('./pages/OrderConfirmation'));
+const Reviews = lazy(() => import('./pages/Reviews'));
+const Info = lazy(() => import('./pages/Info'));
+const UserProfile = lazy(() => import('./pages/UserProfile'));
+const Account = lazy(() => import('./pages/Account'));
+const CustomerChat = lazy(() => import('./pages/CustomerChat'));
+const RateOrder = lazy(() => import('./pages/RateOrder'));
+const OrderTracking = lazy(() => import('./pages/OrderTracking'));
+const OffersPage = lazy(() => import('./pages/OffersPage'));
+const CustomerWallet = lazy(() => import('./pages/CustomerWallet'));
 
 // Lazy load admin pages
 const AdminLogin = lazy(() => import('./pages/AdminLogin'));
@@ -29,7 +29,7 @@ import PageMetadataHandler from './components/PageMetadataHandler';
 import { CurrencyProvider } from './context/CurrencyContext';
 
 import ProtectedAdminRoute from './components/admin/ProtectedAdminRoute'; // Add Import
-import CategoryPage from './pages/CategoryPage';
+const CategoryPage = lazy(() => import('./pages/CategoryPage'));
 
 function App() {
     return (

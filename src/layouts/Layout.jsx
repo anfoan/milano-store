@@ -5,7 +5,7 @@ import Footer from '../components/Footer';
 import WhatsAppButton from '../components/WhatsAppButton';
 import StoreStatusGuardian from '../components/StoreStatusGuardian';
 import ScrollToTop from '../components/ScrollToTop';
-import Home from '../pages/Home';
+const Home = lazy(() => import('../pages/Home'));
 
 const Layout = () => {
     const [categoryDrawerOpen, setCategoryDrawerOpen] = useState(false);
