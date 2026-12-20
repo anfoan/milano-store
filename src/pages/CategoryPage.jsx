@@ -27,13 +27,22 @@ const optimizeCategoryImage = (url, width = 560) => {
 
 const getCategoryProductsCacheKey = (categoryName) => `milano_category_products_${encodeURIComponent(categoryName)}`;
 
+const getProductTimestampMillis = (value) => {
+    if (typeof value?.toMillis === 'function') return value.toMillis();
+    if (value?.seconds !== undefined || value?._seconds !== undefined) {
+        return Number(value.seconds ?? value._seconds) * 1000 + Number(value.nanoseconds ?? value._nanoseconds ?? 0) / 1000000;
+    }
+    if (typeof value === 'string') return Date.parse(value) || 0;
+    return 0;
+};
+
 const sortCategoryProducts = (products) => [...products].sort((a, b) => {
     const orderA = a.order !== undefined ? Number(a.order) : 999999;
     const orderB = b.order !== undefined ? Number(b.order) : 999999;
     if (orderA !== orderB) return orderA - orderB;
 
-    const dateA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
-    const dateB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+    const dateA = getProductTimestampMillis(a.createdAt);
+    const dateB = getProductTimestampMillis(b.createdAt);
     if (dateA !== dateB) return dateB - dateA;
     return String(a.id || '').localeCompare(String(b.id || ''));
 });
