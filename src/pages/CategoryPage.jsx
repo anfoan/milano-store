@@ -25,15 +25,37 @@ const optimizeCategoryImage = (url, width = 560) => {
     } catch { return url; }
 };
 
+const getCategoryProductsCacheKey = (categoryName) => `milano_category_products_${encodeURIComponent(categoryName)}`;
+
+const sortCategoryProducts = (products) => [...products].sort((a, b) => {
+    const orderA = a.order !== undefined ? Number(a.order) : 999999;
+    const orderB = b.order !== undefined ? Number(b.order) : 999999;
+    if (orderA !== orderB) return orderA - orderB;
+
+    const dateA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
+    const dateB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+    if (dateA !== dateB) return dateB - dateA;
+    return String(a.id || '').localeCompare(String(b.id || ''));
+});
+
 const readCachedCategoryProducts = (categoryName) => {
     try {
-        const cached = JSON.parse(localStorage.getItem('cached_products') || '[]');
+        const categoryCache = localStorage.getItem(getCategoryProductsCacheKey(categoryName));
+        const cached = JSON.parse(categoryCache || localStorage.getItem('cached_products') || '[]');
         if (!Array.isArray(cached)) return [];
-        return cached
+        return sortCategoryProducts(cached
             .filter(product => product.category === categoryName && !product.hidden)
-            .sort((a, b) => Number(a.order ?? 999999) - Number(b.order ?? 999999));
+        );
     } catch {
         return [];
+    }
+};
+
+const writeCachedCategoryProducts = (categoryName, products) => {
+    try {
+        localStorage.setItem(getCategoryProductsCacheKey(categoryName), JSON.stringify(products));
+    } catch {
+        // Caching is optional and must never interrupt category navigation.
     }
 };
 
@@ -63,25 +85,16 @@ const CategoryPage = () => {
                 const productsRef = query(collection(db, 'products'), where('category', '==', decodedCategoryName));
                 const snapshot = await getDocs(productsRef);
                 allProducts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-                const filtered = allProducts
+                const filtered = sortCategoryProducts(allProducts
                     .filter(p => {
                         const matchesCategory = p.category === decodedCategoryName;
                         const isVisible = !p.hidden;
                         return matchesCategory && isVisible;
                     })
-                    .sort((a, b) => {
-                        // 1. Sort by 'order' (ascending)
-                        const orderA = a.order !== undefined ? Number(a.order) : 999999;
-                        const orderB = b.order !== undefined ? Number(b.order) : 999999;
-                        if (orderA !== orderB) return orderA - orderB;
-
-                        // 2. Secondary sort: createdAt (descending)
-                        const dateA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
-                        const dateB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
-                        return dateB - dateA;
-                    });
+                );
 
                 setProducts(filtered);
+                writeCachedCategoryProducts(decodedCategoryName, filtered);
             } catch (error) {
                 console.error("Error fetching category products:", error);
             } finally {
