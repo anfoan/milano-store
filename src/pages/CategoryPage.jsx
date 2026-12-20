@@ -40,7 +40,8 @@ const sortCategoryProducts = (products) => [...products].sort((a, b) => {
 
 const readCachedCategoryProducts = (categoryName) => {
     try {
-        const categoryCache = localStorage.getItem(getCategoryProductsCacheKey(categoryName));
+        const cacheKey = getCategoryProductsCacheKey(categoryName);
+        const categoryCache = sessionStorage.getItem(cacheKey) || localStorage.getItem(cacheKey);
         const cached = JSON.parse(categoryCache || localStorage.getItem('cached_products') || '[]');
         if (!Array.isArray(cached)) return [];
         return sortCategoryProducts(cached
@@ -53,7 +54,10 @@ const readCachedCategoryProducts = (categoryName) => {
 
 const writeCachedCategoryProducts = (categoryName, products) => {
     try {
-        localStorage.setItem(getCategoryProductsCacheKey(categoryName), JSON.stringify(products));
+        const cacheKey = getCategoryProductsCacheKey(categoryName);
+        const serialized = JSON.stringify(products);
+        sessionStorage.setItem(cacheKey, serialized);
+        localStorage.setItem(cacheKey, serialized);
     } catch {
         // Caching is optional and must never interrupt category navigation.
     }
@@ -139,7 +143,11 @@ const CategoryPage = () => {
                             <Link
                                 to={`/product/${product.id}`}
                                 key={product.id}
-                                onPointerDown={() => preloadProductImage(product.mainImage, product.updatedAt?.toMillis?.() || product.updatedAt?.seconds || product.updatedAt?._seconds)}
+                                onPointerDown={() => {
+                                    // Preserve the exact visible order while returning from product details.
+                                    writeCachedCategoryProducts(decodedCategoryName, products);
+                                    preloadProductImage(product.mainImage, product.updatedAt?.toMillis?.() || product.updatedAt?.seconds || product.updatedAt?._seconds);
+                                }}
                                 className={`w-full relative flex flex-col justify-between h-full bg-white dark:bg-[#0f1114] rounded-[24px] md:rounded-[32px] border-2 border-gray-100 dark:border-white/10 group transition-transform duration-300 hover:scale-[1.02] shadow-md dark:shadow-none Select-none`}
                             >
                                 {/* Upper Block: Image & Title */}
