@@ -38,11 +38,12 @@ const ProductCardImageCarousel = ({
 
         let finishTimer;
         const timer = window.setInterval(() => {
-            if (!nextImageReady) return;
+            if (!activeImageReady || !nextImageReady || isTransitioning) return;
             setIsTransitioning(true);
             finishTimer = window.setTimeout(() => {
                 setActiveIndex((current) => (current + 1) % images.length);
                 setIsTransitioning(false);
+                setNextImageReady(false);
             }, 550);
         }, interval);
 
@@ -50,7 +51,7 @@ const ProductCardImageCarousel = ({
             window.clearInterval(timer);
             window.clearTimeout(finishTimer);
         };
-    }, [images.length, interval, nextImageReady]);
+    }, [images.length, interval, activeImageReady, nextImageReady, isTransitioning]);
 
     useEffect(() => {
         if (images.length < 2) return;
@@ -92,6 +93,7 @@ const ProductCardImageCarousel = ({
         <div className={inline ? 'relative flex w-full flex-col' : 'absolute inset-0 flex min-h-0 flex-col overflow-hidden'}>
             <div className={inline ? 'relative aspect-square w-full overflow-hidden' : 'relative min-h-0 flex-1 overflow-hidden'}>
                 <img
+                    key={`active-${product?.id || 'product'}-${activeIndex}-${activeImage}`}
                     ref={activeImageRef}
                     src={activeImage}
                     alt={alt}
@@ -106,6 +108,7 @@ const ProductCardImageCarousel = ({
                 />
                 {hasMultipleImages && (
                     <img
+                        key={`next-${product?.id || 'product'}-${activeIndex}-${nextImage}`}
                         src={nextImage}
                         alt=""
                         aria-hidden="true"
