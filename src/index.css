@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+.dark .storefront-root {
+  background-color: #000 !important;
+  background-image:
+    radial-gradient(ellipse at center, rgba(30, 64, 175, 0.38) 0%, rgba(8, 15, 35, 0.86) 55%, rgba(0, 0, 0, 0.98) 100%),
+    linear-gradient(135deg, #0b1635 0%, #020617 28%, #000000 50%, #020617 72%, #0b1635 100%) !important;
+  background-attachment: fixed;
+}
+
 /* Keep the new-arrivals popup visibly raised on every storefront viewport. */
 .new-arrivals-popup-position {
   transform: translateY(-56px) !important;

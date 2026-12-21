@@ -46,7 +46,7 @@ const Layout = () => {
     }
 
     return (
-        <div className="min-h-screen flex flex-col bg-brand-gray dark:bg-[#0f1218]">
+        <div className="storefront-root min-h-screen flex flex-col bg-brand-gray dark:bg-black">
             <ScrollToTop />
             <StoreStatusGuardian />
             <Navbar onCategoryDrawerChange={setCategoryDrawerOpen} />
