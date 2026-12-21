@@ -777,14 +777,14 @@ const Home = ({ isActive = true }) => {
     // Improved Loading Logic: Only show full-page spinner if we have NO data at all
     // If we have cached products, we show them immediately to preserve scroll height
     if (loading && products.length === 0) return (
-        <div className="min-h-screen bg-gray-50 dark:bg-[#111317] flex items-center justify-center">
+        <div className="storefront-content min-h-screen bg-gray-50 dark:bg-[#111317] flex items-center justify-center">
             <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
         </div>
     );
 
         return (
         <div
-            className="w-full bg-gray-50 dark:bg-[#111317] min-h-screen text-gray-900 dark:text-white pb-0 font-['Cairo'] transition-colors duration-300"
+            className="storefront-content w-full bg-gray-50 dark:bg-[#111317] min-h-screen text-gray-900 dark:text-white pb-0 font-['Cairo'] transition-colors duration-300"
         >
             {newArrivalsOpen && newArrivalSlides.length > 0 && (
                 <div

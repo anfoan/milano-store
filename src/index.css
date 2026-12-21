@@ -2,7 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-.dark .storefront-root {
+.dark .storefront-root,
+.dark .storefront-content {
   background-color: #000 !important;
   background-image:
     radial-gradient(ellipse at center, rgba(30, 64, 175, 0.38) 0%, rgba(8, 15, 35, 0.86) 55%, rgba(0, 0, 0, 0.98) 100%),
