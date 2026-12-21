@@ -10,14 +10,41 @@ const Home = lazy(() => import('../pages/Home'));
 const Layout = () => {
     const [categoryDrawerOpen, setCategoryDrawerOpen] = useState(false);
     const [videoPreviewOpen, setVideoPreviewOpen] = useState(false);
+    const [showStoreIntro, setShowStoreIntro] = useState(true);
     const { pathname } = useLocation();
     const isHomeRoute = pathname === '/';
+
+    useEffect(() => {
+        const timer = window.setTimeout(() => setShowStoreIntro(false), 5000);
+        return () => window.clearTimeout(timer);
+    }, []);
 
     useEffect(() => {
         const handleVideoPreview = (event) => setVideoPreviewOpen(Boolean(event.detail?.open));
         window.addEventListener('milano-video-preview', handleVideoPreview);
         return () => window.removeEventListener('milano-video-preview', handleVideoPreview);
     }, []);
+
+    if (showStoreIntro) {
+        return (
+            <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#0b1220] via-[#111827] to-[#1e3a8a] px-6 font-['Cairo']" dir="rtl">
+                <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl" />
+                <div className="absolute -bottom-32 -right-24 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl" />
+                <div className="relative flex flex-col items-center text-center">
+                    <div className="mb-7 flex h-32 w-32 items-center justify-center rounded-[34px] border border-white/20 bg-white/10 p-2 shadow-2xl shadow-blue-950/50 backdrop-blur-md">
+                        <img src="/icon-192-rounded.png" alt="شعار متجر ميلانو" className="h-full w-full rounded-[27px] object-cover" />
+                    </div>
+                    <h1 className="text-3xl font-black tracking-tight text-white">متجر ميلانو</h1>
+                    <p className="mt-2 text-sm font-bold text-blue-100">جاري تجهيز المتجر</p>
+                    <div className="mt-7 h-1.5 w-28 overflow-hidden rounded-full bg-white/15" dir="rtl">
+                        <div className="h-full w-0 rounded-full bg-blue-300" style={{ animation: 'milanoStoreIntroProgress 5s linear forwards' }} />
+                    </div>
+                </div>
+                <style>{`@keyframes milanoStoreIntroProgress { from { width: 0; } to { width: 100%; } }`}</style>
+            </div>
+        );
+    }
+
     return (
         <div className="min-h-screen flex flex-col bg-brand-gray dark:bg-[#0f1218]">
             <ScrollToTop />
