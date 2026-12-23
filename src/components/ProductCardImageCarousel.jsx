@@ -18,7 +18,6 @@ const ProductCardImageCarousel = ({
         return candidates.filter((url, index) => candidates.indexOf(url) === index);
     }, [product?.mainImage, product?.gallery]);
     const [activeIndex, setActiveIndex] = useState(0);
-    const [isTransitioning, setIsTransitioning] = useState(false);
     const [hasError, setHasError] = useState(false);
     const [activeImageReady, setActiveImageReady] = useState(false);
     const [nextImageReady, setNextImageReady] = useState(images.length < 2);
@@ -27,7 +26,6 @@ const ProductCardImageCarousel = ({
 
     useEffect(() => {
         setActiveIndex(0);
-        setIsTransitioning(false);
         setHasError(false);
         setActiveImageReady(false);
         setNextImageReady(images.length < 2);
@@ -36,20 +34,17 @@ const ProductCardImageCarousel = ({
     useEffect(() => {
         if (images.length < 2) return undefined;
 
-        let finishTimer;
         const timer = window.setInterval(() => {
-            if (!activeImageReady || !nextImageReady || isTransitioning) return;
-            setIsTransitioning(true);
-            finishTimer = window.setTimeout(() => {
-                setActiveIndex((current) => (current + 1) % images.length);
-                setIsTransitioning(false);
-                setNextImageReady(false);
-            }, 550);
+            if (!activeImageReady || !nextImageReady) return;
+            // Swap the already-preloaded URL in the same image element. No
+            // transform, opacity layer, or remount is used, so the card frame
+            // remains completely stable during every image change.
+            setActiveIndex((current) => (current + 1) % images.length);
+            setNextImageReady(false);
         }, interval);
 
         return () => {
             window.clearInterval(timer);
-            window.clearTimeout(finishTimer);
         };
     }, [images.length, interval, activeImageReady, nextImageReady]);
 
@@ -66,11 +61,7 @@ const ProductCardImageCarousel = ({
         };
     }, [activeIndex, getImageUrl, images]);
 
-    const hasMultipleImages = images.length > 1;
     const activeImage = images.length ? getImageUrl(images[activeIndex]) : '';
-    const nextImage = hasMultipleImages ? getImageUrl(images[(activeIndex + 1) % images.length]) : activeImage;
-    const activeOpacityClass = activeImageReady && !isTransitioning ? 'opacity-100' : 'opacity-0';
-    const nextOpacityClass = isTransitioning ? 'opacity-100' : 'opacity-0';
 
     useEffect(() => {
         setActiveImageReady(false);
@@ -94,12 +85,11 @@ const ProductCardImageCarousel = ({
         <div className={inline ? 'relative flex w-full flex-col' : 'absolute inset-0 flex min-h-0 flex-col overflow-hidden'}>
             <div className={inline ? 'relative aspect-square w-full overflow-hidden' : 'relative min-h-0 flex-1 overflow-hidden'}>
                 <img
-                    key={`active-${product?.id || 'product'}-${activeIndex}-${activeImage}`}
                     ref={activeImageRef}
                     src={activeImage}
                     alt={alt}
-                    className={`${imageClassName} ${className} transition-opacity duration-500 ease-in-out ${activeOpacityClass}`}
-                    style={{ willChange: 'opacity', backfaceVisibility: 'hidden' }}
+                    className={`${imageClassName} ${className}`}
+                    style={{ transition: 'none', backfaceVisibility: 'hidden' }}
                     draggable="false"
                     loading={loading}
                     fetchPriority={fetchPriority}
@@ -107,22 +97,6 @@ const ProductCardImageCarousel = ({
                     onLoad={() => setActiveImageReady(true)}
                     onError={() => { setHasError(true); setActiveImageReady(false); }}
                 />
-                {hasMultipleImages && (
-                    <img
-                        key={`next-${product?.id || 'product'}-${activeIndex}-${nextImage}`}
-                        src={nextImage}
-                        alt=""
-                        aria-hidden="true"
-                        className={`${imageClassName} ${className} transition-opacity duration-500 ease-in-out ${nextOpacityClass}`}
-                        style={{ willChange: 'opacity', backfaceVisibility: 'hidden' }}
-                        draggable="false"
-                        loading="eager"
-                        fetchPriority="auto"
-                        decoding="async"
-                        onLoad={() => setNextImageReady(true)}
-                        onError={() => setHasError(true)}
-                    />
-                )}
             </div>
         </div>
     );
