@@ -10,7 +10,7 @@ const ProductCardImageCarousel = ({
     loading = 'lazy',
     fetchPriority = 'auto',
     decoding = 'async',
-    interval = 4000,
+    interval = 5000,
     inline = false,
 }) => {
     const images = useMemo(() => {
