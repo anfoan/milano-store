@@ -838,7 +838,7 @@ const Home = ({ isActive = true }) => {
                             <X size={19} strokeWidth={3} />
                         </button>
                         <div className="px-3 pb-3 pt-2 text-center">
-                            <h2 className="text-xl font-black tracking-tight text-gray-900 dark:text-white sm:text-2xl">{language === 'ar' ? 'جديدنا وصل.' : 'New arrivals.'} <span aria-hidden="true">🔥</span></h2>
+                            <h2 className="text-xl font-black tracking-tight text-gray-900 dark:text-white sm:text-2xl">{language === 'ar' ? 'جديدنا وصل' : 'New arrivals.'} <span aria-hidden="true">🔥</span></h2>
                             <p className="mt-1 text-[11px] font-bold text-gray-500 dark:text-gray-400">{language === 'ar' ? 'اكتشف أحدث المنتجات لدينا' : 'Discover our latest products'}</p>
                         </div>
                         <div className="relative aspect-square overflow-hidden rounded-[24px] bg-gray-100 dark:bg-[#242830]">
