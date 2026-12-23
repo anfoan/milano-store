@@ -25,6 +25,7 @@ const ProductCardImageCarousel = ({
     const imageSignature = images.join('|');
     const activeImageRef = useRef(null);
     const transitionTimerRef = useRef(null);
+    const transitionLockRef = useRef(false);
 
     useEffect(() => {
         setActiveIndex(0);
@@ -32,25 +33,30 @@ const ProductCardImageCarousel = ({
         setActiveImageReady(false);
         setNextImageReady(images.length < 2);
         setIsTransitioning(false);
+        transitionLockRef.current = false;
     }, [product?.id, imageSignature]);
 
     useEffect(() => () => {
         if (transitionTimerRef.current) {
             window.clearTimeout(transitionTimerRef.current);
         }
+        transitionLockRef.current = false;
     }, []);
 
     useEffect(() => {
         if (images.length < 2) return undefined;
 
-        if (!activeImageReady || !nextImageReady || isTransitioning) return undefined;
+        if (!activeImageReady || !nextImageReady || isTransitioning || transitionLockRef.current) return undefined;
 
         const timer = window.setTimeout(() => {
+            if (transitionLockRef.current) return;
+            transitionLockRef.current = true;
             setIsTransitioning(true);
             transitionTimerRef.current = window.setTimeout(() => {
                 setActiveIndex((current) => (current + 1) % images.length);
                 setNextImageReady(false);
                 setIsTransitioning(false);
+                transitionLockRef.current = false;
                 transitionTimerRef.current = null;
             }, 900);
         }, interval);
