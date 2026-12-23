@@ -51,7 +51,7 @@ const ProductCardImageCarousel = ({
             window.clearInterval(timer);
             window.clearTimeout(finishTimer);
         };
-    }, [images.length, interval, activeImageReady, nextImageReady, isTransitioning]);
+    }, [images.length, interval, activeImageReady, nextImageReady]);
 
     useEffect(() => {
         if (images.length < 2) return;
