@@ -21,32 +21,43 @@ const ProductCardImageCarousel = ({
     const [hasError, setHasError] = useState(false);
     const [activeImageReady, setActiveImageReady] = useState(false);
     const [nextImageReady, setNextImageReady] = useState(images.length < 2);
+    const [isTransitioning, setIsTransitioning] = useState(false);
     const imageSignature = images.join('|');
     const activeImageRef = useRef(null);
+    const transitionTimerRef = useRef(null);
 
     useEffect(() => {
         setActiveIndex(0);
         setHasError(false);
         setActiveImageReady(false);
         setNextImageReady(images.length < 2);
+        setIsTransitioning(false);
     }, [product?.id, imageSignature]);
+
+    useEffect(() => () => {
+        if (transitionTimerRef.current) {
+            window.clearTimeout(transitionTimerRef.current);
+        }
+    }, []);
 
     useEffect(() => {
         if (images.length < 2) return undefined;
 
         const timer = window.setInterval(() => {
-            if (!activeImageReady || !nextImageReady) return;
-            // Swap the already-preloaded URL in the same image element. No
-            // transform, opacity layer, or remount is used, so the card frame
-            // remains completely stable during every image change.
-            setActiveIndex((current) => (current + 1) % images.length);
-            setNextImageReady(false);
+            if (!activeImageReady || !nextImageReady || isTransitioning) return;
+            setIsTransitioning(true);
+            transitionTimerRef.current = window.setTimeout(() => {
+                setActiveIndex((current) => (current + 1) % images.length);
+                setNextImageReady(false);
+                setIsTransitioning(false);
+                transitionTimerRef.current = null;
+            }, 900);
         }, interval);
 
         return () => {
             window.clearInterval(timer);
         };
-    }, [images.length, interval, activeImageReady, nextImageReady]);
+    }, [images.length, interval, activeImageReady, nextImageReady, isTransitioning]);
 
     useEffect(() => {
         if (images.length < 2) return;
@@ -89,7 +100,11 @@ const ProductCardImageCarousel = ({
                     src={activeImage}
                     alt={alt}
                     className={`${imageClassName} ${className}`}
-                    style={{ transition: 'none', backfaceVisibility: 'hidden' }}
+                    style={{
+                        transition: 'opacity 900ms ease-in-out',
+                        opacity: isTransitioning ? 0 : 1,
+                        backfaceVisibility: 'hidden',
+                    }}
                     draggable="false"
                     loading={loading}
                     fetchPriority={fetchPriority}
@@ -97,6 +112,23 @@ const ProductCardImageCarousel = ({
                     onLoad={() => setActiveImageReady(true)}
                     onError={() => { setHasError(true); setActiveImageReady(false); }}
                 />
+                {images.length > 1 && (
+                    <img
+                        src={getImageUrl(images[(activeIndex + 1) % images.length])}
+                        alt=""
+                        aria-hidden="true"
+                        className={`${imageClassName} ${className} pointer-events-none`}
+                        style={{
+                            transition: 'opacity 900ms ease-in-out',
+                            opacity: isTransitioning ? 1 : 0,
+                            backfaceVisibility: 'hidden',
+                        }}
+                        draggable="false"
+                        loading="eager"
+                        fetchPriority="low"
+                        decoding={decoding}
+                    />
+                )}
             </div>
         </div>
     );
