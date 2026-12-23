@@ -49,9 +49,7 @@ const ProductCardImageCarousel = ({
     useEffect(() => {
         if (images.length < 2) return undefined;
 
-        if (!nextImageReady || transitionLockRef.current) return undefined;
-
-        const timer = window.setTimeout(() => {
+        const timer = window.setInterval(() => {
             if (transitionLockRef.current) return;
             transitionLockRef.current = true;
             setIsTransitioning(true);
@@ -67,9 +65,9 @@ const ProductCardImageCarousel = ({
         }, interval);
 
         return () => {
-            window.clearTimeout(timer);
+            window.clearInterval(timer);
         };
-    }, [images.length, interval, nextImageReady]);
+    }, [images.length, imageSignature, interval]);
 
     const nextImageUrl = images.length > 1
         ? getImageUrl(images[(activeIndex + 1) % images.length])
