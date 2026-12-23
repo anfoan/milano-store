@@ -71,18 +71,22 @@ const ProductCardImageCarousel = ({
         };
     }, [images.length, interval, nextImageReady]);
 
+    const nextImageUrl = images.length > 1
+        ? getImageUrl(images[(activeIndex + 1) % images.length])
+        : '';
+
     useEffect(() => {
         if (images.length < 2) return;
         setNextImageReady(false);
         const nextImage = new Image();
         nextImage.onload = () => setNextImageReady(true);
         nextImage.onerror = () => setNextImageReady(true);
-        nextImage.src = getImageUrl(images[(activeIndex + 1) % images.length]);
+        nextImage.src = nextImageUrl;
         return () => {
             nextImage.onload = null;
             nextImage.onerror = null;
         };
-    }, [activeIndex, getImageUrl, images]);
+    }, [activeIndex, imageSignature, nextImageUrl]);
 
     const activeImage = images.length ? getImageUrl(images[activeIndex]) : '';
 
