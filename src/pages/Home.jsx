@@ -3,7 +3,7 @@ import { ShoppingBag, Star, MapPin, Search, Clock, ShieldCheck, Info, Facebook, 
 import { Link, useNavigate } from 'react-router-dom';
 import { db } from '../lib/firebase';
 import { safeLocalGet, safeLocalSet, safeLocalRemove, safeSessionGet, safeSessionSet, safeJsonParse } from '../lib/safeStorage';
-import { collection, query, where, getDocs, doc, onSnapshot, setDoc, increment, serverTimestamp } from 'firebase/firestore';
+import { collection, query, where, getDocs, getDocFromServer, doc, onSnapshot, setDoc, increment, serverTimestamp } from 'firebase/firestore';
 import { useSettings } from '../hooks/useSettings';
 import { useLanguage } from '../context/LanguageContext';
 import { useCurrency } from '../context/CurrencyContext';
@@ -223,6 +223,7 @@ const Home = ({ isActive = true }) => {
     const [newArrivalIndex, setNewArrivalIndex] = useState(0);
     const [newArrivalImageReady, setNewArrivalImageReady] = useState(false);
     const [newArrivalProductIds, setNewArrivalProductIds] = useState(null);
+    const [newArrivalsSettingsReady, setNewArrivalsSettingsReady] = useState(false);
     const selectedVideoElementRef = useRef(null);
     const selectedVideoContainerRef = useRef(null);
     const [categories, setCategories] = useState(() => {
@@ -283,13 +284,18 @@ const Home = ({ isActive = true }) => {
     }, [products, newArrivalProductIds]);
 
     useEffect(() => {
-        if (!newArrivalsShownForPageLoad && products.length > 0 && newArrivalSlides.length > 0) {
+        setNewArrivalIndex(current => newArrivalSlides.length ? Math.min(current, newArrivalSlides.length - 1) : 0);
+        setNewArrivalImageReady(false);
+    }, [newArrivalProductIds]);
+
+    useEffect(() => {
+        if (!newArrivalsShownForPageLoad && newArrivalsSettingsReady && products.length > 0 && newArrivalSlides.length > 0) {
             newArrivalsShownForPageLoad = true;
             setNewArrivalIndex(0);
             setNewArrivalImageReady(false);
             setNewArrivalsOpen(true);
         }
-    }, [products.length]);
+    }, [newArrivalsSettingsReady, products.length, newArrivalSlides.length]);
 
     useEffect(() => {
         if (!newArrivalsOpen || !newArrivalSlides.length) return undefined;
@@ -607,10 +613,24 @@ const Home = ({ isActive = true }) => {
             setPromotionalVideos(activeVideos);
             safeLocalSet('cached_promotional_videos', JSON.stringify(activeVideos));
         }, err => console.error('Error fetching promotional videos:', err));
-        const unsubNewArrivals = onSnapshot(doc(db, 'settings', 'new_arrivals'), (snapshot) => {
-            const ids = snapshot.exists() && Array.isArray(snapshot.data()?.productIds) ? snapshot.data().productIds : null;
-            setNewArrivalProductIds(ids ? ids.slice(0, 10) : null);
-        }, err => console.error('Error fetching new arrivals settings:', err));
+        const newArrivalsRef = doc(db, 'settings', 'new_arrivals');
+        const applyNewArrivalsSettings = (snapshot) => {
+            const ids = snapshot.exists() && Array.isArray(snapshot.data()?.productIds) ? snapshot.data().productIds : [];
+            setNewArrivalProductIds(ids.slice(0, 10));
+            setNewArrivalsSettingsReady(true);
+        };
+        const unsubNewArrivals = onSnapshot(newArrivalsRef, (snapshot) => {
+            if (!snapshot.metadata.fromCache) applyNewArrivalsSettings(snapshot);
+        }, err => {
+            console.error('Error fetching new arrivals settings:', err);
+            setNewArrivalsSettingsReady(true);
+        });
+        getDocFromServer(newArrivalsRef)
+            .then(applyNewArrivalsSettings)
+            .catch(err => {
+                console.error('Error reading new arrivals settings from server:', err);
+                setNewArrivalsSettingsReady(true);
+            });
 
         return () => {
             unsubscribeStatus();
