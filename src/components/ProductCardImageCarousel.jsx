@@ -58,10 +58,12 @@ const ProductCardImageCarousel = ({
             transitionTimerRef.current = window.setTimeout(() => {
                 setActiveIndex((current) => (current + 1) % images.length);
                 setNextImageReady(false);
-                setIsTransitioning(false);
-                transitionLockRef.current = false;
-                transitionTimerRef.current = null;
-            }, 600);
+                transitionTimerRef.current = window.setTimeout(() => {
+                    setIsTransitioning(false);
+                    transitionLockRef.current = false;
+                    transitionTimerRef.current = null;
+                }, 40);
+            }, 180);
         }, interval);
 
         return () => {
@@ -111,8 +113,8 @@ const ProductCardImageCarousel = ({
                     alt={alt}
                     className={`${imageClassName} ${className}`}
                     style={{
-                        transition: 'opacity 600ms ease-in-out',
-                        opacity: isTransitioning ? 0 : 1,
+                        transition: 'opacity 180ms ease-in-out',
+                        opacity: isTransitioning ? 0.78 : 1,
                         backfaceVisibility: 'hidden',
                     }}
                     draggable="false"
@@ -122,23 +124,6 @@ const ProductCardImageCarousel = ({
                     onLoad={() => setActiveImageReady(true)}
                     onError={() => { setHasError(true); setActiveImageReady(false); }}
                 />
-                {images.length > 1 && (
-                    <img
-                        src={getImageUrl(images[(activeIndex + 1) % images.length])}
-                        alt=""
-                        aria-hidden="true"
-                        className={`${imageClassName} ${className} pointer-events-none`}
-                        style={{
-                            transition: 'opacity 600ms ease-in-out',
-                            opacity: isTransitioning ? 1 : 0,
-                            backfaceVisibility: 'hidden',
-                        }}
-                        draggable="false"
-                        loading="eager"
-                        fetchPriority="low"
-                        decoding={decoding}
-                    />
-                )}
             </div>
         </div>
     );
