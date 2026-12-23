@@ -222,6 +222,7 @@ const Home = ({ isActive = true }) => {
     const [newArrivalsOpen, setNewArrivalsOpen] = useState(false);
     const [newArrivalIndex, setNewArrivalIndex] = useState(0);
     const [newArrivalImageReady, setNewArrivalImageReady] = useState(false);
+    const [newArrivalProductIds, setNewArrivalProductIds] = useState(null);
     const selectedVideoElementRef = useRef(null);
     const selectedVideoContainerRef = useRef(null);
     const [categories, setCategories] = useState(() => {
@@ -259,7 +260,12 @@ const Home = ({ isActive = true }) => {
     const showCategoriesGrid = interfaceSettings?.showCategories ?? true; // Keep categories visible unless explicitly disabled
     const showProductSections = true; // Always show product rows to ensure content visibility
 
-    const newArrivalSlides = useMemo(() => [...products]
+    const newArrivalSlides = useMemo(() => {
+        if (Array.isArray(newArrivalProductIds)) {
+            return newArrivalProductIds.map(id => products.find(product => product.id === id))
+                .filter(product => product && !product.hidden && (product.mainImage || product.gallery?.[0]));
+        }
+        return [...products]
         .filter(product => !product.hidden && (product.mainImage || product.gallery?.[0]))
         .sort((a, b) => {
             const getTime = (product) => {
@@ -273,7 +279,8 @@ const Home = ({ isActive = true }) => {
             };
             return getTime(b) - getTime(a);
         })
-        .slice(0, 10), [products]);
+        .slice(0, 10);
+    }, [products, newArrivalProductIds]);
 
     useEffect(() => {
         if (!newArrivalsShownForPageLoad && products.length > 0 && newArrivalSlides.length > 0) {
@@ -600,12 +607,17 @@ const Home = ({ isActive = true }) => {
             setPromotionalVideos(activeVideos);
             safeLocalSet('cached_promotional_videos', JSON.stringify(activeVideos));
         }, err => console.error('Error fetching promotional videos:', err));
+        const unsubNewArrivals = onSnapshot(doc(db, 'settings', 'new_arrivals'), (snapshot) => {
+            const ids = snapshot.exists() && Array.isArray(snapshot.data()?.productIds) ? snapshot.data().productIds : null;
+            setNewArrivalProductIds(ids ? ids.slice(0, 10) : null);
+        }, err => console.error('Error fetching new arrivals settings:', err));
 
         return () => {
             unsubscribeStatus();
             unsubCategories();
             unsubProducts();
             unsubPromotionalVideos();
+            unsubNewArrivals();
         };
     }, []);
 
