@@ -203,6 +203,8 @@ const Home = ({ isActive = true }) => {
         }
     });
     const [loading, setLoading] = useState(!products.length);
+    const [loadError, setLoadError] = useState(false);
+    const [dataRetryKey, setDataRetryKey] = useState(0);
     const [merchantStores, setMerchantStores] = useState([]);
     const [promotionalVideos, setPromotionalVideos] = useState(() => {
         try {
@@ -491,6 +493,12 @@ const Home = ({ isActive = true }) => {
         };
     }, [isActive, allCategories.length, isCategoryCarouselVisible]);
 
+    const retryStoreData = () => {
+        setLoadError(false);
+        setLoading(true);
+        setDataRetryKey((current) => current + 1);
+    };
+
     useEffect(() => {
         // 1. Real-time Store Status Sync
         const statusRef = doc(db, 'settings', 'store');
@@ -579,6 +587,7 @@ const Home = ({ isActive = true }) => {
 
             setProducts(items);
             safeLocalSet('cached_products', JSON.stringify(items));
+            setLoadError(false);
             setLoading(false);
 
             // Update Categories list based on active products (Filtering out hidden ones)
@@ -597,6 +606,7 @@ const Home = ({ isActive = true }) => {
             });
         }, (err) => {
             console.error("Error fetching products:", err);
+            setLoadError(true);
             setLoading(false);
         });
 
@@ -632,14 +642,18 @@ const Home = ({ isActive = true }) => {
                 setNewArrivalsSettingsReady(true);
             });
 
+        const handleOnline = () => setDataRetryKey((current) => current + 1);
+        window.addEventListener('online', handleOnline);
+
         return () => {
             unsubscribeStatus();
             unsubCategories();
             unsubProducts();
             unsubPromotionalVideos();
             unsubNewArrivals();
+            window.removeEventListener('online', handleOnline);
         };
-    }, []);
+    }, [dataRetryKey]);
 
     useEffect(() => {
         const viewport = videoScrollRef.current;
@@ -810,7 +824,15 @@ const Home = ({ isActive = true }) => {
     // If we have cached products, we show them immediately to preserve scroll height
     if (loading && products.length === 0) return (
         <div className="storefront-content min-h-screen bg-gray-50 dark:bg-[#111317] flex items-center justify-center">
-            <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+            {loadError ? (
+                <div className="mx-4 w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-6 text-center shadow-sm dark:border-white/10 dark:bg-[#1c1f24]" dir="rtl">
+                    <h2 className="text-base font-black text-gray-900 dark:text-white">تعذر تحميل المتجر حالياً</h2>
+                    <p className="mt-2 text-xs font-bold leading-6 text-gray-500 dark:text-gray-400">تحقق من اتصال الإنترنت ثم حاول مرة أخرى.</p>
+                    <button type="button" onClick={retryStoreData} className="mt-4 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-black text-white transition-colors hover:bg-blue-700">إعادة المحاولة</button>
+                </div>
+            ) : (
+                <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" aria-label="جاري تحميل المتجر" />
+            )}
         </div>
     );
 
@@ -818,6 +840,12 @@ const Home = ({ isActive = true }) => {
         <div
             className="storefront-content w-full bg-gray-50 dark:bg-[#111317] min-h-screen text-gray-900 dark:text-white pb-0 font-['Cairo'] transition-colors duration-300"
         >
+            {loadError && products.length > 0 && (
+                <div className="mx-auto flex w-[calc(100%-2rem)] max-w-6xl items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-right dark:border-amber-400/20 dark:bg-amber-400/10" dir="rtl" role="status">
+                    <span className="text-[10px] font-bold text-amber-800 dark:text-amber-200">تعذر تحديث بعض البيانات، ويتم عرض آخر نسخة محفوظة.</span>
+                    <button type="button" onClick={retryStoreData} className="shrink-0 rounded-lg bg-amber-600 px-3 py-1.5 text-[10px] font-black text-white transition-colors hover:bg-amber-700">إعادة المحاولة</button>
+                </div>
+            )}
             {newArrivalsOpen && newArrivalSlides.length > 0 && (
                 <div
                     className="fixed inset-0 z-[120] flex items-center justify-center bg-black/45 px-4 py-6 backdrop-blur-[2px]"
