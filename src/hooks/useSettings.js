@@ -10,6 +10,8 @@ const CACHE_KEYS = {
     SOCIAL: 'settings_social'
 };
 
+const ACTIVE_STORE_URL = 'https://milanoyemen.pages.dev';
+
 const DEFAULTS = {
     interfaceSettings: {
         lastSeen: true,
@@ -107,8 +109,7 @@ export const useSettings = () => {
     }, []);
 
     const getStoreUrl = () => {
-        const url = settings.generalSettings?.storeUrl || window.location.origin;
-        return url.replace(/\/$/, '');
+        return ACTIVE_STORE_URL;
     };
 
     const getOrderedSocialLinks = () => {
