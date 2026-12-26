@@ -10,7 +10,7 @@ const CACHE_KEYS = {
     SOCIAL: 'settings_social'
 };
 
-const ACTIVE_STORE_URL = 'https://milanoyemen.pages.dev';
+const ACTIVE_STORE_URL = 'https://milanoyemen.vercel.app';
 
 const DEFAULTS = {
     interfaceSettings: {
