@@ -614,10 +614,11 @@ const Home = ({ isActive = true }) => {
             const active = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
                 .filter(video => video.active !== false)
                 .sort((a, b) => {
+                    const orderDifference = Number(a.order ?? 0) - Number(b.order ?? 0);
+                    if (orderDifference !== 0) return orderDifference;
                     const aTime = a.createdAt?.seconds || a.createdAt?._seconds || 0;
                     const bTime = b.createdAt?.seconds || b.createdAt?._seconds || 0;
-                    if (aTime && bTime && aTime !== bTime) return aTime - bTime;
-                    return Number(a.order ?? 0) - Number(b.order ?? 0);
+                    return aTime - bTime;
                 });
             const activeVideos = active.filter(video => video.active !== false);
             setPromotionalVideos(activeVideos);
