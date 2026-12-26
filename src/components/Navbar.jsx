@@ -497,7 +497,7 @@ const Navbar = ({ onCategoryDrawerChange }) => {
                                             </div>
                                         </div>
 
-                                        <div className="mt-3 flex w-full justify-end px-2" dir="ltr">
+                                        <div className="mt-3 -translate-y-2 flex w-full justify-end px-2" dir="ltr">
                                             <button
                                                 type="button"
                                                 onClick={() => setSizeGuideOpen(true)}
