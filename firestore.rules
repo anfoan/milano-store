@@ -58,7 +58,17 @@ service cloud.firestore {
     }
     match /daily_stats/{statId} {
       allow read: if true;
-      allow write: if isAdmin();
+      // The public storefront may record one atomic visit at a time. It cannot
+      // overwrite totals, change the date, or create arbitrary statistic fields.
+      allow create: if request.auth == null &&
+        request.resource.data.keys().hasOnly(['visitors', 'date']) &&
+        request.resource.data.visitors == 1 &&
+        request.resource.data.date is timestamp;
+      allow update: if request.auth == null &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visitors', 'date']) &&
+        request.resource.data.visitors == resource.data.visitors + 1 &&
+        request.resource.data.date is timestamp;
+      allow delete: if isAdmin();
     }
 
     // Customer orders can be created by the store, but remain private to administrators.

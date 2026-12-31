@@ -515,12 +515,18 @@ const Home = ({ isActive = true }) => {
             setStoreStatus('open'); // Default to open on error
         });
 
-        // 2. Visitor Tracking (Once per session)
+        // 2. Visitor Tracking (once per browser per local calendar day)
         const trackVisitor = async () => {
-            const hasVisited = safeSessionGet('visited_today');
+            const now = new Date();
+            const todayDate = [
+                now.getFullYear(),
+                String(now.getMonth() + 1).padStart(2, '0'),
+                String(now.getDate()).padStart(2, '0')
+            ].join('-');
+            const visitKey = `visited_today_${todayDate}`;
+            const hasVisited = safeSessionGet(visitKey);
             if (!hasVisited) {
                 try {
-                    const todayDate = new Date().toISOString().split('T')[0];
                     const statsRef = doc(db, 'daily_stats', todayDate);
 
                     // Atomically increment visitor count
@@ -533,7 +539,7 @@ const Home = ({ isActive = true }) => {
                     // Visitor statistics are optional; a denied write must not
                     // create noisy retries or affect storefront navigation.
                 } finally {
-                    safeSessionSet('visited_today', 'true');
+                    safeSessionSet(visitKey, 'true');
                 }
             }
         };
