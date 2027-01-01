@@ -20,6 +20,25 @@ const Layout = () => {
     }, []);
 
     useEffect(() => {
+        const introColor = '#0b1220';
+        const browsingColor = '#ffffff';
+        const activeColor = showStoreIntro ? introColor : browsingColor;
+        document.documentElement.style.backgroundColor = activeColor;
+        document.body.style.backgroundColor = activeColor;
+
+        const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeColorMeta) themeColorMeta.setAttribute('content', activeColor);
+
+        const statusBarMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        if (statusBarMeta) statusBarMeta.setAttribute('content', showStoreIntro ? 'black' : 'default');
+
+        return () => {
+            document.documentElement.style.backgroundColor = browsingColor;
+            document.body.style.backgroundColor = browsingColor;
+        };
+    }, [showStoreIntro]);
+
+    useEffect(() => {
         const handleVideoPreview = (event) => setVideoPreviewOpen(Boolean(event.detail?.open));
         window.addEventListener('milano-video-preview', handleVideoPreview);
         return () => window.removeEventListener('milano-video-preview', handleVideoPreview);
