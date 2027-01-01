@@ -2023,13 +2023,19 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                                 </div>
 
                                 <div className="stats-grid grid grid-cols-3 gap-4">
-                                    <div className="stat-card p-4 border border-gray-100 dark:border-white/5 rounded-xl bg-gray-50 dark:bg-white/5 text-center">
-                                        <span className="text-[10px] text-gray-400 font-bold block">{isRTL ? "إجمالي المبيعات" : "Total Sales"}</span>
-                                        <span className="stat-val text-lg font-black text-blue-600 dark:text-blue-400 mt-1 block">{generatedReport.totalSales.toLocaleString()} {currency}</span>
+                                    <div className="stat-card p-4 border-2 border-green-500/60 dark:border-green-400/50 rounded-xl bg-green-50 dark:bg-green-500/10 text-center">
+                                        <span className="text-[10px] text-gray-400 font-bold block">{isRTL ? "الإجمالي النهائي" : "Final Total"}</span>
+                                        <span dir="ltr" className="stat-val mt-1 flex items-center justify-between gap-2 text-lg font-black text-green-600 dark:text-green-400">
+                                            <span className="text-[10px] font-bold text-gray-500 dark:text-gray-300 whitespace-nowrap">{currency}</span>
+                                            <span>{generatedReport.totalSales.toLocaleString()}</span>
+                                        </span>
                                     </div>
-                                    <div className="stat-card p-4 border border-gray-100 dark:border-white/5 rounded-xl bg-gray-50 dark:bg-white/5 text-center">
+                                    <div className="stat-card p-4 border-2 border-blue-500/60 dark:border-blue-400/50 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-center">
                                         <span className="text-[10px] text-gray-400 font-bold block">{isRTL ? "صافي الأرباح" : "Net Profit"}</span>
-                                        <span className="stat-val text-lg font-black text-green-500 mt-1 block">{generatedReport.netProfit.toLocaleString()} {currency}</span>
+                                        <span dir="ltr" className="stat-val mt-1 flex items-center justify-between gap-2 text-lg font-black text-blue-600 dark:text-blue-400">
+                                            <span className="text-[10px] font-bold text-gray-500 dark:text-gray-300 whitespace-nowrap">{currency}</span>
+                                            <span>{generatedReport.netProfit.toLocaleString()}</span>
+                                        </span>
                                     </div>
                                     <div className="stat-card p-4 border border-gray-100 dark:border-white/5 rounded-xl bg-gray-50 dark:bg-white/5 text-center">
                                         <span className="text-[10px] text-gray-400 font-bold block">{isRTL ? "عدد الفواتير" : "Transaction Count"}</span>
