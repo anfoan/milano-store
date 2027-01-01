@@ -62,8 +62,8 @@ const PageMetadataHandler = () => {
         // Basic Meta
         updateMeta('description', pageDesc);
 
-        updateMeta('theme-color', isAdminRoute ? '#ffffff' : '#0b1220');
-        updateMeta('apple-mobile-web-app-status-bar-style', isAdminRoute ? 'default' : 'black-translucent');
+        updateMeta('theme-color', '#ffffff');
+        updateMeta('apple-mobile-web-app-status-bar-style', 'default');
 
         // Open Graph (Facebook, WhatsApp)
         updateMeta('og:title', pageTitle, true);
@@ -180,7 +180,7 @@ const PageMetadataHandler = () => {
                 window.__milanoInstallIcon = iconData;
                 setIcon(iconData);
                 const manifestLink = document.querySelector("link[rel='manifest']") || document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'manifest' }));
-                const manifest = { name: generalSettings?.storeName || 'متجر ميلانو', short_name: generalSettings?.storeName || 'متجر ميلانو', id: '/', start_url: '/', scope: '/', display: 'standalone', background_color: isAdminRoute ? '#ffffff' : '#0b1220', theme_color: isAdminRoute ? '#ffffff' : '#0b1220', icons: [{ src: iconData, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: iconData, sizes: '512x512', type: 'image/png', purpose: 'any' }] };
+                const manifest = { name: generalSettings?.storeName || 'متجر ميلانو', short_name: generalSettings?.storeName || 'متجر ميلانو', id: '/', start_url: '/', scope: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#ffffff', icons: [{ src: iconData, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: iconData, sizes: '512x512', type: 'image/png', purpose: 'any' }] };
                 if (manifestLink.dataset.blobUrl) URL.revokeObjectURL(manifestLink.dataset.blobUrl);
                 const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
                 manifestLink.dataset.blobUrl = blobUrl;
@@ -233,7 +233,7 @@ const PageMetadataHandler = () => {
                 name: isAdmin ? 'إعدادات ميلانو' : (generalSettings?.storeName || 'متجر ميلانو'),
                 short_name: isAdmin ? 'إعدادات ميلانو' : (generalSettings?.storeName || 'متجر ميلانو'),
                 start_url: isAdmin ? '/milano-secure-gate-99' : '/',
-                scope: '/', display: 'standalone', background_color: isAdminRoute ? '#ffffff' : '#0b1220', theme_color: isAdminRoute ? '#ffffff' : '#0b1220',
+                scope: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#ffffff',
                 icons: [
                     { src: currentInstallIcon, sizes: '192x192', type: 'image/png', purpose: 'any' },
                     { src: currentInstallIcon, sizes: '512x512', type: 'image/png', purpose: 'any' }
